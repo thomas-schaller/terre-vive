@@ -6,7 +6,10 @@ Explorer, combattre, faire évoluer son personnage et interagir avec un monde au
 ## Décisions validées
 Vue du dessus ; solo initial, évolution future vers le multijoueur.
 
+Déplacement case par case, une seule entité par case, cellule de taille équivalente à un personnage. Pas de relief en première version.
+
 ## Propositions
+Interpolation graphique des déplacements, réservation de destination pour éviter les conflits simultanés ; ces modalités restent à valider.
 Boucle : observer une situation, choisir un objectif, agir, percevoir les conséquences, revenir constater l'évolution.
 Retours immédiats (témoins, récompenses), intermédiaires (trafic, stocks) et longs (constructions, démographie).
 Les actions modifient des conditions, pas nécessairement un résultat prédéterminé.

@@ -14,6 +14,10 @@
 - Solo initial, évolution future vers le multijoueur.
 - Aucune évolution du monde lorsque le jeu est fermé.
 
+- Cellule de taille équivalente à un personnage ; déplacement de case en case et une seule entité par case pour la première version.
+- Pas de relief en première version ; conserver la grille 3D lazy.
+- Génération probabiliste selon les cases adjacentes visibles et la hauteur/profondeur.
+
 ## Propositions
 Gameplay émergent, causalité, persistance, liberté d'implication et absence de résultat garanti.
 Devise de travail : « Un monde dont vous êtes acteur, mais pas le maître. »

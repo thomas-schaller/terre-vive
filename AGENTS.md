@@ -8,3 +8,5 @@ Respecter l'architecture hexagonale validée : ports et adaptateurs, dépendance
 Privilégier des modifications petites, testables et documentées. Ne pas ajouter de dépendance sans justification.
 Documenter les décisions structurantes dans docs/adr/. Indiquer les tests exécutés et les limites.
 Ne pas créer de prototype ni choisir de langage sans validation du périmètre.
+
+Respecter les contraintes spatiales validées : cellule de taille d'un personnage, déplacement discret, une seule entité par case, aucun relief en V1 ; génération probabiliste selon voisins visibles et altitude/profondeur. Ne pas décider sans validation de la portée de l'occupation, des diagonales ou des coefficients de génération.

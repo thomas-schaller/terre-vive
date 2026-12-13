@@ -6,10 +6,13 @@ Couper les arbres peut transformer une forêt en prairie ; abandonner un champ p
 ## Décisions validées
 Grille logique (x,y,z), vue du dessus en 2D ; génération des couches supérieures et inférieures uniquement à la demande.
 
+Cellule de taille équivalente à un personnage ; une seule entité par case et déplacement discret. Première version sans relief. Génération probabiliste conditionnée par les cases adjacentes visibles et la hauteur/profondeur.
+
 ## Propositions
+Pour chaque type de terrain, combiner un poids de base selon Z avec des coefficients de voisinage, puis normaliser et tirer. Interdire les incompatibilités strictes ; prévoir un traitement si tous les poids sont nuls. Définir précisément si visible signifie généré ou perceptible par un observateur ; éviter que la caméra ou le joueur soit la source de vérité. Les probabilités, le voisinage 4/8/vertical, les règles de frontière et l'ordre de génération restent à valider. Une graine seule ne garantit pas l'indépendance de l'ordre si les voisins déjà générés influencent les tirages ; conserver les cellules générées et tester la reproductibilité. Terrain et occupation distincts ; portée de la notion d'entité (objets, arbres, structures) à préciser.
 Stockage creux par chunks horizontaux indexés (x,y,z), génération locale plutôt que couche entière, taille à mesurer. Distinguer non généré, solide, vide, praticable et déchargé ; une absence de chunk ne signifie pas nécessairement du vide. Séparer génération, chargement, rendu et simulation ; sauvegarder les modifications et connexions verticales. Cellule : sol, fertilité, humidité, végétation, densité, matière solide, structure et propriétaire éventuel.
 Les biomes résultent des états du terrain. Transitions : forêt → terrain déboisé → prairie ; champ abandonné → friche → prairie/forêt selon conditions.
 La croissance dépend du temps et du voisinage. La construction et la dégradation modifient les structures.
 Les changements de relief nécessitent des connexions de navigation explicites et une validation des passages.
 ## À valider
-Taille des cellules, déclencheurs de génération, sémantique du terrain non généré, limites verticales, contraintes physiques, eau, saisons, rythme de régénération et limites de transformation.
+Dimensions physiques et graphiques exactes, déclencheurs de génération, sémantique du terrain non généré, limites verticales, contraintes physiques, eau, saisons, rythme de régénération et limites de transformation.

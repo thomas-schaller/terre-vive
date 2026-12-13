@@ -6,6 +6,9 @@
 - [ADR-0003 — Solo puis multijoueur](0003-solo-multijoueur.md)
 - [ADR-0004 — Temps arrêté hors session](0004-temps-hors-session.md)
 
+- [ADR-0005 — Cellules, déplacement et occupation](0005-cellules-deplacement.md)
+- [ADR-0006 — Génération probabiliste contextuelle](0006-generation-probabiliste.md)
+
 ## À décider
 Horloge, langage, sauvegarde, simulation distante, architecture IA.
 

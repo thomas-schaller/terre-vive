@@ -18,3 +18,6 @@ Sur 100 jours virtuels, le monde change de manière cohérente sans joueur ; des
 
 ## Temporalité : périmètre validé
 V1 : horloge 1:60, cycle jour/nuit, besoin de sommeil des PNJ et comportements différenciés, sans sommeil obligatoire du joueur ni accélération à la demande. Évolutions ultérieures : saisons, calendrier complet, années, vieillissement et conception d'un mécanisme de transmission entre personnages joueurs.
+
+## Personnages et communautés : périmètre validé
+Jauges V1 : santé, fatigue/énergie (PNJ seulement), endurance, échelle 0–100. Autres besoins et aspirations reportés et à valider progressivement. Modèle commun de communauté, quelle que soit sa faction. Les besoins collectifs, comportements favoris et relations entre factions restent à préciser.

@@ -27,7 +27,7 @@ Les PNJ ont besoin de sommeil, contrairement au joueur. Le cycle jour/nuit influ
 
 Cycle de référence validé : jour de 7 h à 19 h, nuit de 19 h à 7 h. Les autres besoins (faim, soif, etc.) seront étudiés progressivement, sans présumer de leur inclusion ni de leurs paramètres.
 
-Périmètre V1 des jauges : santé, fatigue/énergie (PNJ seulement), endurance. Autres besoins et aspirations : [catalogue de propositions](besoins-personnages.md). Les préférences de faction et inimitiés permanentes sont des pistes à étudier, pas des règles d'IA validées.
+Périmètre V1 des jauges : santé, fatigue/énergie (PNJ seulement), endurance. Autres besoins et aspirations : [catalogue de propositions](besoins-personnages.md). Les préférences de faction restent des pistes à étudier ; les guerres permanentes sont symétriques, leurs effets comportementaux restent à définir.
 
 ## Gouvernance des factions
-Chaque faction a un chef (validé). Proposition : le chef oriente les objectifs stratégiques ; les communautés et personnages gardent une autonomie opérationnelle. Mode de décision, succession et autorité locale à valider.
+Chaque faction et chaque communauté a un chef ; le chef de faction appartient à sa faction et dirige aussi une communauté (validé). Le joueur peut exercer ces fonctions. Proposition : le chef oriente les objectifs stratégiques ; les communautés et personnages gardent une autonomie opérationnelle. Mode de décision, succession et autorité locale à valider.

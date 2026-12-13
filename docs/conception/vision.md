@@ -45,6 +45,8 @@
 
 - Chaque personnage appartient obligatoirement à une communauté et à une faction. Chaque communauté a un chef. Le chef de faction appartient à sa faction et dirige également une communauté. Une faction peut exister avec un seul personnage. Une communauté peut accueillir des personnages d'autres factions. Le joueur peut devenir chef d'une communauté et d'une faction. Les guerres permanentes sont symétriques.
 
+- Une communauté active est sédentaire, possède au moins un bâtiment et au moins un personnage. Sa faction est celle de son chef, lequel est rattaché à cette communauté. Un personnage ne dirige qu'une seule communauté à la fois. Les personnages peuvent être rattachés à une communauté d'une autre faction. Une communauté sans habitant est abandonnée. Les caravanes sont les seuls groupes mobiles modélisés pour le moment et sont rattachées à une communauté ; tribus nomades et compagnies itinérantes hors périmètre.
+
 ## Propositions
 Les factions pourraient avoir des comportements favoris ; modalités des guerres permanentes et autres relations à préciser.
 Gameplay émergent, causalité, persistance, liberté d'implication et absence de résultat garanti.

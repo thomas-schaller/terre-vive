@@ -8,7 +8,7 @@ Grille logique (x,y,z), vue du dessus en 2D ; génération des couches supérieu
 
 Cellule de taille équivalente à un personnage ; une seule entité par case et déplacement discret. Première version sans relief. Génération probabiliste conditionnée par les cases adjacentes visibles et la hauteur/profondeur.
 
-Le déplacement est en temps réel dans huit directions avec animation fluide. Les objets au sol ne comptent pas dans l'occupation exclusive des entités bloquantes. Une case adjacente visible est une case déjà générée, indépendamment du champ de vision ; joueur et PNJ peuvent déclencher la génération.
+Le déplacement est en temps réel dans quatre directions cardinales (sans diagonale) avec animation fluide. Les objets au sol ne comptent pas dans l'occupation exclusive des entités bloquantes. Une case adjacente visible est une case déjà générée, indépendamment du champ de vision ; joueur et PNJ peuvent déclencher la génération.
 
 ## Propositions
 Pour chaque type de terrain, combiner un poids de base selon Z avec des coefficients de voisinage, puis normaliser et tirer. Interdire les incompatibilités strictes ; prévoir un traitement si tous les poids sont nuls. La caméra ne constitue pas la source de vérité. Les probabilités, le voisinage 4/8/vertical, les règles de frontière et l'ordre de génération restent à valider. Une graine seule ne garantit pas l'indépendance de l'ordre si les voisins déjà générés influencent les tirages ; conserver les cellules générées et tester la reproductibilité. Terrain et occupation distincts ; objets au sol non bloquants ; classification des arbres et structures à préciser.
@@ -18,3 +18,5 @@ La croissance dépend du temps et du voisinage. La construction et la dégradati
 Les changements de relief nécessitent des connexions de navigation explicites et une validation des passages.
 ## À valider
 Dimensions physiques et graphiques exactes, déclencheurs de génération, sémantique du terrain non généré, limites verticales, contraintes physiques, eau, saisons, rythme de régénération et limites de transformation.
+
+Le voisinage de déplacement (4 directions) ne fixe pas le voisinage utilisé pour la génération probabiliste, qui reste à valider.

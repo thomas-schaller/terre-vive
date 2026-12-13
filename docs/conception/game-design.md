@@ -10,7 +10,7 @@ Déplacement case par case, une seule entité par case, cellule de taille équiv
 
 Déplacement en temps réel dans quatre directions cardinales (sans diagonale) avec interpolation graphique fluide entre cellules. Les objets au sol ne bloquent pas l'occupation d'une cellule par une entité bloquante.
 
-Une minute réelle correspond à une heure virtuelle. Pas d'accélération du temps à la demande du joueur ni de besoin de sommeil obligatoire pour son personnage. Le repos facultatif et les besoins des PNJ restent à définir.
+Une minute réelle correspond à une heure virtuelle. Pas d'accélération du temps à la demande du joueur ni de besoin de sommeil obligatoire pour son personnage. Le repos facultatif reste à définir. Les PNJ ont besoin de dormir, contrairement au joueur : asymétrie voulue. Le cycle jour/nuit influence les populations présentes et leurs comportements. Saisons, calendrier complet, années et vieillissement sont des évolutions ultérieures ; la transmission lors du changement de personnage joueur reste à concevoir.
 
 ## Propositions
 Réservation de destination pour éviter les conflits simultanés ; modalités à valider.

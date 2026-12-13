@@ -33,6 +33,8 @@
 - En solo, inventaire, carte et dialogues suspendent la simulation.
 - PNJ : sommeil moyen cible de 8 heures virtuelles, chronotype diurne/nocturne, horaires variables et jauge d'énergie sensible au cycle jour/nuit.
 
+- Lever du soleil à 7 h, coucher à 19 h ; autres besoins des PNJ étudiés progressivement.
+
 ## Propositions
 Gameplay émergent, causalité, persistance, liberté d'implication et absence de résultat garanti.
 Devise de travail : « Un monde dont vous êtes acteur, mais pas le maître. »

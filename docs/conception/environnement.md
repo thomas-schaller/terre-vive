@@ -10,8 +10,10 @@ Cellule de taille équivalente à un personnage ; une seule entité par case et 
 
 Le déplacement est en temps réel dans quatre directions cardinales (sans diagonale) avec animation fluide. Les objets au sol ne comptent pas dans l'occupation exclusive des entités bloquantes. Une case adjacente visible est une case déjà générée, indépendamment du champ de vision ; joueur et PNJ peuvent déclencher la génération.
 
+La génération horizontale utilise le voisinage de Moore : les huit cellules adjacentes du même niveau Z, diagonales comprises, lorsqu'elles sont déjà générées.
+
 ## Propositions
-Pour chaque type de terrain, combiner un poids de base selon Z avec des coefficients de voisinage, puis normaliser et tirer. Interdire les incompatibilités strictes ; prévoir un traitement si tous les poids sont nuls. La caméra ne constitue pas la source de vérité. Les probabilités, le voisinage 4/8/vertical, les règles de frontière et l'ordre de génération restent à valider. Une graine seule ne garantit pas l'indépendance de l'ordre si les voisins déjà générés influencent les tirages ; conserver les cellules générées et tester la reproductibilité. Terrain et occupation distincts ; objets au sol non bloquants ; classification des arbres et structures à préciser.
+Pour chaque type de terrain, combiner un poids de base selon Z avec des coefficients de voisinage, puis normaliser et tirer. Interdire les incompatibilités strictes ; prévoir un traitement si tous les poids sont nuls. La caméra ne constitue pas la source de vérité. Les probabilités, la pondération des voisins et le voisinage vertical, les règles de frontière et l'ordre de génération restent à valider. Une graine seule ne garantit pas l'indépendance de l'ordre si les voisins déjà générés influencent les tirages ; conserver les cellules générées et tester la reproductibilité. Terrain et occupation distincts ; objets au sol non bloquants ; classification des arbres et structures à préciser.
 Stockage creux par chunks horizontaux indexés (x,y,z), génération locale plutôt que couche entière, taille à mesurer. Distinguer non généré, solide, vide, praticable et déchargé ; une absence de chunk ne signifie pas nécessairement du vide. Séparer génération, chargement, rendu et simulation ; sauvegarder les modifications et connexions verticales. Cellule : sol, fertilité, humidité, végétation, densité, matière solide, structure et propriétaire éventuel.
 Les biomes résultent des états du terrain. Transitions : forêt → terrain déboisé → prairie ; champ abandonné → friche → prairie/forêt selon conditions.
 La croissance dépend du temps et du voisinage. La construction et la dégradation modifient les structures.
@@ -19,4 +21,4 @@ Les changements de relief nécessitent des connexions de navigation explicites e
 ## À valider
 Dimensions physiques et graphiques exactes, déclencheurs de génération, sémantique du terrain non généré, limites verticales, contraintes physiques, eau, saisons, rythme de régénération et limites de transformation.
 
-Le voisinage de déplacement (4 directions) ne fixe pas le voisinage utilisé pour la génération probabiliste, qui reste à valider.
+Le voisinage de déplacement (4 directions) est distinct du voisinage de génération horizontale (8 cellules).

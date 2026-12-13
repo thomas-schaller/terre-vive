@@ -18,7 +18,7 @@
 - Pas de relief en première version ; conserver la grille 3D lazy.
 - Génération probabiliste selon les cases adjacentes visibles et la hauteur/profondeur.
 
-- Déplacement en temps réel dans huit directions, de case en case, avec animation fluide.
+- Déplacement en temps réel dans quatre directions cardinales (sans diagonale), de case en case, avec animation fluide.
 - Les objets au sol ne bloquent pas l'occupation ; les entités bloquantes restent exclusives.
 - Une case adjacente visible signifie une case déjà générée, indépendamment du champ de vision du joueur.
 

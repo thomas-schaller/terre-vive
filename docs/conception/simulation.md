@@ -6,11 +6,13 @@ Autonomie et effets visibles du joueur sans centralité systématique.
 ## Décision validée
 Le monde ne progresse pas lorsque le jeu est fermé. La reprise restaure l'état et le temps sauvegardés sans rattrapage du temps réel.
 
-Rapport temporel : 1 minute réelle = 1 heure virtuelle (facteur 60), soit 24 minutes réelles pour une journée virtuelle de 24 heures. Pas de mécanique d'accélération du temps pour le joueur. Pas de besoin de sommeil obligatoire pour le joueur ; les besoins de sommeil des PNJ restent à définir.
+Rapport temporel : 1 minute réelle = 1 heure virtuelle (facteur 60), soit 24 minutes réelles pour une journée virtuelle de 24 heures. Pas de mécanique d'accélération du temps pour le joueur. Pas de besoin de sommeil obligatoire pour le joueur ; les PNJ ont besoin de dormir.
+
+Cycle jour/nuit en V1, avec des populations présentes et des comportements différents selon l'heure. Calendrier complet, saisons, années et vieillissement reportés à une évolution ultérieure ; un compteur de jours et d'heures suffit comme piste pour la V1.
 
 ## Propositions
 Horloge de simulation distincte du rendu. Pas de temps explicites par système : décisions locales fréquentes, économie quotidienne, démographie et végétation plus lentes.
-Appliquer les mêmes règles aux commandes du joueur et des PNJ.
+Appliquer les mêmes règles aux commandes du joueur et des PNJ, sauf asymétries explicitement validées (notamment le besoin de sommeil).
 Événements significatifs : identifiant, date, lieu, acteurs, entités affectées, changements et causes connues.
 Exemple : menace supprimée → sécurité accrue → échanges possibles → migration si logement et nourriture disponibles.
 Limiter les effets boule de neige par des coûts de croissance, contraintes logistiques, épuisement des ressources et rivalités.
@@ -20,4 +22,4 @@ Utiliser une graine aléatoire et un ordre de traitement stable pour les tests r
 ## Validation proposée
 Comparer des simulations issues du même état : joueur inactif, intervention du joueur, intervention autonome d'un PNJ. Vérifier les chaînes causales, invariants et transformations visibles.
 ## Questions ouvertes
-Cadence des systèmes, calendrier, cycle jour/nuit, saisons, pause, règles chiffrées, résolution des combats distants, conservation de l'historique.
+Cadence des systèmes, horaires jour/nuit, modalités de sommeil, pause, règles chiffrées, résolution des combats distants, conservation de l'historique.

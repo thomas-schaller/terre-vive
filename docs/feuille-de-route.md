@@ -21,3 +21,6 @@ V1 : horloge 1:60, cycle jour/nuit, besoin de sommeil des PNJ et comportements d
 
 ## Personnages et communautés : périmètre validé
 Jauges V1 : santé, fatigue/énergie (PNJ seulement), endurance, échelle 0–100. Autres besoins et aspirations reportés et à valider progressivement. Modèle commun de communauté, quelle que soit sa faction. Les besoins collectifs, comportements favoris et relations entre factions restent à préciser.
+
+## Factions : périmètre validé
+Appartenance obligatoire et unique des personnages et communautés ; plusieurs communautés possibles par faction ; chef de faction ; création, changement et destruction possibles. Création d'une faction en cas de perte d'appartenance sans rattachement direct. Définir les règles de succession et de transition avant implémentation ; tester l'intégrité des appartenances.

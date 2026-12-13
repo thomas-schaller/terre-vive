@@ -30,9 +30,12 @@
 - Cycle jour/nuit en V1 ; les PNJ ont besoin de sommeil, contrairement au joueur. Les populations présentes et comportements varient selon le moment de la journée.
 - Saisons, calendrier complet, années et vieillissement reportés. La succession du personnage joueur et les mécanismes de transmission seront à concevoir avec le vieillissement.
 
+- En solo, inventaire, carte et dialogues suspendent la simulation.
+- PNJ : sommeil moyen cible de 8 heures virtuelles, chronotype diurne/nocturne, horaires variables et jauge d'énergie sensible au cycle jour/nuit.
+
 ## Propositions
 Gameplay émergent, causalité, persistance, liberté d'implication et absence de résultat garanti.
 Devise de travail : « Un monde dont vous êtes acteur, mais pas le maître. »
 
 ## Questions ouvertes
-Étendue du monde, pause et rythmes des systèmes, modalités du futur multijoueur, place d'une intrigue principale.
+Étendue du monde, rythmes des systèmes et pause multijoueur, modalités du futur multijoueur, place d'une intrigue principale.

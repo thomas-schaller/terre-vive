@@ -15,3 +15,6 @@ Carte 128×128, surface sans relief en V1, grille 3D lazy conservée, deux villa
 Comparer les architectures IA avant de sélectionner un planificateur ; tester la génération probabiliste et l'occupation exclusive, puis la génération verticale à la demande lorsque le relief sera introduit et la reprise sans progression hors session.
 ## Critères candidats
 Sur 100 jours virtuels, le monde change de manière cohérente sans joueur ; des PNJ interviennent ; une action du joueur modifie une trajectoire sans garantir son issue ; conséquences perceptibles ; tests reproductibles et sauvegarde fidèle.
+
+## Temporalité : périmètre validé
+V1 : horloge 1:60, cycle jour/nuit, besoin de sommeil des PNJ et comportements différenciés, sans sommeil obligatoire du joueur ni accélération à la demande. Évolutions ultérieures : saisons, calendrier complet, années, vieillissement et conception d'un mécanisme de transmission entre personnages joueurs.

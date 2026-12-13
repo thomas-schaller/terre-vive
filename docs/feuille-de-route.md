@@ -24,3 +24,5 @@ Jauges V1 : santé, fatigue/énergie (PNJ seulement), endurance, échelle 0–10
 
 ## Factions : périmètre validé
 Appartenance obligatoire et unique des personnages et communautés ; plusieurs communautés possibles par faction ; chef de faction ; création, changement et destruction possibles. Création d'une faction en cas de perte d'appartenance sans rattachement direct. Définir les règles de succession et de transition avant implémentation ; tester l'intégrité des appartenances.
+
+Complément validé : Chaque personnage appartient obligatoirement à une communauté et à une faction. Chaque communauté a un chef. Le chef de faction appartient à sa faction et dirige également une communauté. Une faction peut exister avec un seul personnage. Une communauté peut accueillir des personnages d'autres factions. Le joueur peut devenir chef d'une communauté et d'une faction. Les guerres permanentes sont symétriques. Tester ces invariants, notamment lors des changements et destructions ; définir les modalités de création et de succession avant implémentation.

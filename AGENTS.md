@@ -10,3 +10,5 @@ Documenter les décisions structurantes dans docs/adr/. Indiquer les tests exéc
 Ne pas créer de prototype ni choisir de langage sans validation du périmètre.
 
 Respecter les contraintes spatiales validées : cellule de taille d'un personnage, déplacement discret, une seule entité par case, aucun relief en V1 ; génération probabiliste selon voisins visibles et altitude/profondeur. Déplacement temps réel dans quatre directions cardinales (sans diagonale) avec animation fluide ; objets au sol non bloquants ; voisins visibles = déjà générés, indépendamment du joueur. Les PNJ peuvent déclencher la génération. Génération horizontale selon les huit cellules adjacentes du même niveau Z (voisinage de Moore), si déjà générées. Ne pas décider sans validation des coefficients, du voisinage vertical ou de la classification des autres éléments.
+
+Respecter le rapport temporel validé : 1 minute réelle = 1 heure virtuelle pendant le jeu actif ; aucune accélération à la demande du joueur, aucun sommeil obligatoire pour son personnage. Ne pas présumer des besoins des PNJ ni des règles de pause.

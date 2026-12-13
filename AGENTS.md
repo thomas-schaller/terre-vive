@@ -15,6 +15,9 @@ Respecter le rapport temporel validé : 1 minute réelle = 1 heure virtuelle pen
 
 Cycle quotidien validé : lever à 7 h, coucher à 19 h. Ne pas introduire d'autres besoins des PNJ sans validation progressive ; transition lumineuse et paramètres de fatigue restent ouverts.
 
-Jauges V1 limitées à santé, endurance et fatigue/énergie (sommeil des PNJ seulement), bornées 0–100. Le catalogue des autres besoins est une proposition, pas une exigence. Utiliser un modèle commun de communauté pour camp de brigands et village agricole, avec faction distincte ; préférences comportementales et ennemis permanents à valider.
+Jauges V1 limitées à santé, endurance et fatigue/énergie (sommeil des PNJ seulement), bornées 0–100. Le catalogue des autres besoins est une proposition, pas une exigence. Utiliser un modèle commun de communauté pour camp de brigands et village agricole, avec faction distincte ; préférences comportementales à valider ; guerres permanentes symétriques.
 
 Chaque personnage et communauté appartient obligatoirement à exactement une faction ; une faction peut avoir plusieurs communautés et a un chef. Création, changement et destruction possibles ; perte de faction sans rattachement direct entraîne la création d'une nouvelle faction. Ne pas décider sans validation de la succession, des transferts collectifs, du regroupement des survivants ou des conditions de destruction.
+
+Chaque personnage appartient obligatoirement à une communauté et à une faction. Chaque communauté a un chef. Le chef de faction appartient à sa faction et dirige également une communauté. Une faction peut exister avec un seul personnage. Une communauté peut accueillir des personnages d'autres factions. Le joueur peut devenir chef d'une communauté et d'une faction. Les guerres permanentes sont symétriques.
+Ne pas supposer que la faction du chef de communauté est celle de la communauté, ni fixer les règles de succession, rattachement, accueil et création de communauté individuelle sans validation.

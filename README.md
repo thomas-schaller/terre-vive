@@ -1,0 +1,24 @@
+# Terre Vive
+
+Action-RPG médiéval fantastique en 2D sous Godot. Le monde évolue indépendamment du joueur, qui peut néanmoins modifier durablement son histoire.
+
+## Documentation
+
+- [Vision](docs/conception/vision.md)
+- [Game design](docs/conception/game-design.md)
+- [Monde](docs/conception/monde.md)
+- [Simulation](docs/conception/simulation.md)
+- [Économie](docs/conception/economie.md)
+- [Intelligence artificielle](docs/conception/intelligence-artificielle.md)
+- [Missions](docs/conception/missions.md)
+- [Environnement](docs/conception/environnement.md)
+- [Progression](docs/conception/progression.md)
+- [Architecture technique](docs/architecture/architecture-technique.md)
+- [Décisions architecturales](docs/adr/README.md)
+- [Feuille de route](docs/feuille-de-route.md)
+- [Consignes pour les agents](AGENTS.md)
+
+## État du projet
+
+Phase de conception. Aucun prototype Godot ni système de jeu implémenté.
+Les documents distinguent les exigences exprimées, les propositions et les questions ouvertes.

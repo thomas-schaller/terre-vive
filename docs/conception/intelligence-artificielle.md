@@ -21,3 +21,6 @@ Les héros peuvent progresser, échouer ou mourir. Les actions distantes peuvent
 Aucun LLM requis pour le prototype.
 ## À valider
 Personnalités, connaissances partielles, mémoire, relations, règles de sélection et résolution des missions.
+
+## Décision validée : sommeil et cycle quotidien
+Les PNJ ont besoin de sommeil, contrairement au joueur. Le cycle jour/nuit influence les populations présentes et leurs comportements. Pistes non validées : fatigue progressive, rythmes diurnes/nocturnes, arbitrage du repos selon le danger, les tâches et la disponibilité d'un lieu de repos. Les valeurs, horaires, conséquences du manque de sommeil et algorithmes restent à définir.

@@ -22,6 +22,8 @@
 - Les objets au sol ne bloquent pas l'occupation ; les entités bloquantes restent exclusives.
 - Une case adjacente visible signifie une case déjà générée, indépendamment du champ de vision du joueur.
 
+- Génération horizontale : huit cellules voisines du même niveau, diagonales comprises.
+
 ## Propositions
 Gameplay émergent, causalité, persistance, liberté d'implication et absence de résultat garanti.
 Devise de travail : « Un monde dont vous êtes acteur, mais pas le maître. »

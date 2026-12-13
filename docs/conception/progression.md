@@ -2,6 +2,8 @@
 
 ## Exigence
 Le personnage contrôlé évolue comme dans un RPG.
+## Décisions validées
+Jauges de 0 à 100 ; santé et endurance pour joueur et PNJ, fatigue liée au sommeil pour PNJ uniquement. Autres besoins et aspirations : [catalogue de propositions](besoins-personnages.md).
 ## Propositions
 Caractéristiques, compétences, expérience, équipements, inventaire et relations.
 Distinguer impact objectif, réputation (jugement) et notoriété (diffusion de l'information). Les témoins et voyageurs peuvent propager des nouvelles.

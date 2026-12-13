@@ -1,0 +1,18 @@
+# Simulation du monde
+
+## Exigences
+Autonomie et effets visibles du joueur sans centralité systématique.
+
+## Propositions
+Horloge de simulation distincte du rendu. Pas de temps explicites par système : décisions locales fréquentes, économie quotidienne, démographie et végétation plus lentes.
+Appliquer les mêmes règles aux commandes du joueur et des PNJ.
+Événements significatifs : identifiant, date, lieu, acteurs, entités affectées, changements et causes connues.
+Exemple : menace supprimée → sécurité accrue → échanges possibles → migration si logement et nourriture disponibles.
+Limiter les effets boule de neige par des coûts de croissance, contraintes logistiques, épuisement des ressources et rivalités.
+Simulation à plusieurs niveaux de détail : local détaillé, distant agrégé ; réconcilier les états sans créer de ressources ou de personnages en double.
+Utiliser une graine aléatoire et un ordre de traitement stable pour les tests reproductibles.
+
+## Validation proposée
+Comparer des simulations issues du même état : joueur inactif, intervention du joueur, intervention autonome d'un PNJ. Vérifier les chaînes causales, invariants et transformations visibles.
+## Questions ouvertes
+Cadence, règles chiffrées, résolution des combats distants, évolution hors session, conservation de l'historique.

@@ -43,8 +43,10 @@
 - Perte de faction sans rattachement direct : création d'une nouvelle faction. Changement, création et destruction possibles.
 - Chaque faction a un chef.
 
+- Chaque personnage appartient obligatoirement à une communauté et à une faction. Chaque communauté a un chef. Le chef de faction appartient à sa faction et dirige également une communauté. Une faction peut exister avec un seul personnage. Une communauté peut accueillir des personnages d'autres factions. Le joueur peut devenir chef d'une communauté et d'une faction. Les guerres permanentes sont symétriques.
+
 ## Propositions
-Les factions pourraient avoir des comportements favoris et des ennemis permanents ; règles à valider.
+Les factions pourraient avoir des comportements favoris ; modalités des guerres permanentes et autres relations à préciser.
 Gameplay émergent, causalité, persistance, liberté d'implication et absence de résultat garanti.
 Devise de travail : « Un monde dont vous êtes acteur, mais pas le maître. »
 

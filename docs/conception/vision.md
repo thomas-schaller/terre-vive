@@ -39,13 +39,15 @@
 - Camp de brigands et village agricole partagent le même modèle de communauté ; la faction les distingue, sans classe métier spécifique.
 
 ## Décisions validées le 14 décembre 2026
-- Chaque personnage et chaque communauté appartient à exactement une faction ; une faction peut regrouper plusieurs communautés.
-- Perte de faction sans rattachement direct : création d'une nouvelle faction. Changement, création et destruction possibles.
+- Chaque communauté active appartient à exactement une faction ; une faction peut regrouper plusieurs communautés.
+- Changement, création et destruction de factions possibles ; aucune création automatique lors de la perte d'appartenance.
 - Chaque faction a un chef.
 
-- Chaque personnage appartient obligatoirement à une communauté et à une faction. Chaque communauté a un chef. Le chef de faction appartient à sa faction et dirige également une communauté. Une faction peut exister avec un seul personnage. Une communauté peut accueillir des personnages d'autres factions. Le joueur peut devenir chef d'une communauté et d'une faction. Les guerres permanentes sont symétriques.
+- Chaque personnage peut être sans communauté et sans faction. Chaque communauté a un chef. Le chef de faction appartient à sa faction et dirige également une communauté. Une faction peut exister avec un seul personnage. Une communauté peut accueillir des personnages d'autres factions. Le joueur peut devenir chef d'une communauté et d'une faction. Les guerres permanentes sont symétriques.
 
 - Une communauté active est sédentaire, possède au moins un bâtiment et au moins un personnage. Sa faction est celle de son chef, lequel est rattaché à cette communauté. Un personnage ne dirige qu'une seule communauté à la fois. Les personnages peuvent être rattachés à une communauté d'une autre faction. Une communauté sans habitant est abandonnée. Les caravanes sont les seuls groupes mobiles modélisés pour le moment et sont rattachées à une communauté ; tribus nomades et compagnies itinérantes hors périmètre.
+
+- Un personnage peut être sans faction et sans communauté de rattachement. Chaque rattachement est au plus unique. La destruction d'une communauté par perte de son dernier bâtiment rend ses habitants survivants sans communauté et sans faction. La perte de faction n'impose plus la création automatique d'une nouvelle faction. Une communauté active conserve obligatoirement une faction, celle de son chef.
 
 ## Propositions
 Les factions pourraient avoir des comportements favoris ; modalités des guerres permanentes et autres relations à préciser.

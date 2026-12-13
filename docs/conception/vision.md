@@ -27,9 +27,12 @@
 - Rapport temporel fixe en jeu : 1 minute réelle = 1 heure virtuelle, sans accélération à la demande du joueur.
 - Aucun besoin de sommeil obligatoire pour le personnage joueur.
 
+- Cycle jour/nuit en V1 ; les PNJ ont besoin de sommeil, contrairement au joueur. Les populations présentes et comportements varient selon le moment de la journée.
+- Saisons, calendrier complet, années et vieillissement reportés. La succession du personnage joueur et les mécanismes de transmission seront à concevoir avec le vieillissement.
+
 ## Propositions
 Gameplay émergent, causalité, persistance, liberté d'implication et absence de résultat garanti.
 Devise de travail : « Un monde dont vous êtes acteur, mais pas le maître. »
 
 ## Questions ouvertes
-Étendue du monde, calendrier, pause et rythmes des systèmes, modalités du futur multijoueur, place d'une intrigue principale.
+Étendue du monde, pause et rythmes des systèmes, modalités du futur multijoueur, place d'une intrigue principale.

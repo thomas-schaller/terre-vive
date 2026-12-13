@@ -16,6 +16,8 @@ En solo, ouvrir l'inventaire, consulter la carte ou engager un dialogue suspend 
 
 Lever du soleil à 7 h et coucher à 19 h. Les autres besoins des PNJ seront étudiés progressivement.
 
+Jauges 0–100 : santé et endurance pour joueur et PNJ ; fatigue liée au sommeil uniquement pour PNJ. Aucun autre besoin retenu pour la V1.
+
 ## Propositions
 Réservation de destination pour éviter les conflits simultanés ; modalités à valider.
 Boucle : observer une situation, choisir un objectif, agir, percevoir les conséquences, revenir constater l'évolution.

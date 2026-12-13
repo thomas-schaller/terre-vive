@@ -9,8 +9,10 @@ Domaine et cas d'utilisation indépendants des adaptateurs Godot, persistance et
 ## Contraintes spatiales validées
 Cellule de taille équivalente à un personnage, déplacement de case en case, une seule entité par case. Première version sans relief, grille 3D conservée. Génération probabiliste selon les cases adjacentes visibles et hauteur/profondeur.
 
+Déplacement en temps réel dans huit directions, interpolation graphique fluide, objets au sol non bloquants. Les voisins visibles sont les cellules déjà générées, indépendamment du joueur ; les PNJ peuvent aussi déclencher la génération.
+
 ## Modalités proposées (non validées)
-Validation atomique des déplacements et éventuelles réservations de destination ; interpolation graphique indépendante de la position logique. Politique de génération paramétrable derrière un port, avec graine et contexte de voisinage. Tester occupation exclusive, absence de relief en V1, persistance du terrain et distributions conditionnelles.
+Validation atomique des déplacements et éventuelles réservations de destination ; modalités de synchronisation entre interpolation et position logique. Politique de génération paramétrable derrière un port, avec graine et contexte de voisinage. Tester occupation exclusive, absence de relief en V1, persistance du terrain et distributions conditionnelles.
 Modèle de domaine indépendant des scènes ; application pour commandes et orchestration ; infrastructure pour sauvegarde/génération ; présentation Godot pour entrées, affichage et audio.
 Le modèle constitue la source de vérité ; les scènes et TileMapLayer projettent son état.
 Structure candidate : game/domain, game/application, game/infrastructure, game/presentation, game/assets, game/data, game/tests.

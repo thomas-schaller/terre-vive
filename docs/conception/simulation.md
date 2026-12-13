@@ -10,6 +10,8 @@ Rapport temporel : 1 minute réelle = 1 heure virtuelle (facteur 60), soit 24 mi
 
 Cycle jour/nuit en V1, avec des populations présentes et des comportements différents selon l'heure. Calendrier complet, saisons, années et vieillissement reportés à une évolution ultérieure ; un compteur de jours et d'heures suffit comme piste pour la V1.
 
+En solo, consultation de l'inventaire, de la carte et dialogues mettent toute la simulation en pause, sans progression de l'horloge ni rattrapage à la reprise. Sommeil des PNJ : durée moyenne cible de 8 heures virtuelles, horaires variables et chronotype diurne/nocturne. Jauge d'énergie décroissante à l'éveil, consommation accrue pendant la période défavorable au chronotype, récupération pendant le sommeil ; coefficients et seuils à valider.
+
 ## Propositions
 Horloge de simulation distincte du rendu. Pas de temps explicites par système : décisions locales fréquentes, économie quotidienne, démographie et végétation plus lentes.
 Appliquer les mêmes règles aux commandes du joueur et des PNJ, sauf asymétries explicitement validées (notamment le besoin de sommeil).
@@ -22,4 +24,4 @@ Utiliser une graine aléatoire et un ordre de traitement stable pour les tests r
 ## Validation proposée
 Comparer des simulations issues du même état : joueur inactif, intervention du joueur, intervention autonome d'un PNJ. Vérifier les chaînes causales, invariants et transformations visibles.
 ## Questions ouvertes
-Cadence des systèmes, horaires jour/nuit, modalités de sommeil, pause, règles chiffrées, résolution des combats distants, conservation de l'historique.
+Cadence des systèmes, horaires jour/nuit, paramètres de sommeil, politique de pause multijoueur, règles chiffrées, résolution des combats distants, conservation de l'historique.

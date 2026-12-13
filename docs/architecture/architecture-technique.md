@@ -3,12 +3,15 @@
 ## Contraintes exprimées
 Godot, 2D, monde autonome et transformable.
 
-## Architecture proposée (non validée)
+## Architecture hexagonale (validée)
+Domaine et cas d'utilisation indépendants des adaptateurs Godot, persistance et futur réseau. Ports entrants pour commandes/requêtes, ports sortants pour besoins techniques ; dépendances vers le cœur. Solo avec adaptateurs locaux ; serveur autoritaire envisagé pour le multijoueur, non décidé. Ne pas implémenter le réseau prématurément.
+
+## Modalités proposées (non validées)
 Modèle de domaine indépendant des scènes ; application pour commandes et orchestration ; infrastructure pour sauvegarde/génération ; présentation Godot pour entrées, affichage et audio.
 Le modèle constitue la source de vérité ; les scènes et TileMapLayer projettent son état.
 Structure candidate : game/domain, game/application, game/infrastructure, game/presentation, game/assets, game/data, game/tests.
-Grille logique Vector3i et chunks (32×32 à expérimenter). Navigation entre niveaux par connexions explicites.
-Simulation par ticks avec RNG injectable, identifiants stables, ordre déterministe et événements significatifs. Sauvegardes versionnées : état, horloge, RNG et historique utile.
+Grille logique 3D, vue du dessus et génération verticale à la demande validées. Chunks creux (32×32 à expérimenter) et type de coordonnées indépendant du moteur proposés. Navigation entre niveaux par connexions explicites.
+Simulation par ticks avec RNG injectable, identifiants stables, ordre déterministe et événements significatifs. Sauvegardes versionnées : état, horloge, RNG et historique utile. Aucun rattrapage du temps réel à la reprise.
 Tests sans rendu : invariants, reproductibilité, scénarios avec/sans joueur, sauvegarde/reprise, cohérence local/distant.
 ## À décider
 Version Godot, GDScript ou C#, moteur de rendu, formats de données, framework de test et budget de performance.

@@ -4,7 +4,7 @@ Lire README.md, docs/conception/vision.md et les documents concernés avant tout
 Documentation en français ; identifiants de code en anglais (convention proposée).
 Ne pas transformer une proposition en décision validée sans accord du propriétaire.
 Préserver l'autonomie du monde : mêmes règles métier pour joueur et PNJ, effets observables mais non garantis.
-Séparer simulation et présentation ; éviter les dépendances graphiques dans le domaine.
+Respecter l'architecture hexagonale validée : ports et adaptateurs, dépendances vers le cœur, pas de dépendance aux scènes Godot dans le domaine. Vue du dessus, grille 3D avec génération verticale à la demande. Solo initial, prévoir l'extension multijoueur sans l'implémenter prématurément. Aucune progression hors session. Aucun choix d'IA (FSM, Utility AI, BT, HTN, GOAP) n'est encore validé.
 Privilégier des modifications petites, testables et documentées. Ne pas ajouter de dépendance sans justification.
 Documenter les décisions structurantes dans docs/adr/. Indiquer les tests exécutés et les limites.
 Ne pas créer de prototype ni choisir de langage sans validation du périmètre.

@@ -1,6 +1,12 @@
 # Registre des décisions architecturales
 
-Aucun ADR accepté à ce stade. Les exigences de conception sont dans ../conception/vision.md.
+## Acceptés le 13 décembre 2026
+- [ADR-0001 — Architecture hexagonale](0001-architecture-hexagonale.md)
+- [ADR-0002 — Vue du dessus et grille 3D lazy](0002-grille-3d-lazy.md)
+- [ADR-0003 — Solo puis multijoueur](0003-solo-multijoueur.md)
+- [ADR-0004 — Temps arrêté hors session](0004-temps-hors-session.md)
 
-Format proposé : numéro, titre, date, statut (proposé/accepté/remplacé), contexte, options, décision, conséquences et critères de réévaluation.
-Premiers sujets : séparation simulation/rendu ; représentation spatiale et verticale ; horloge ; langage ; sauvegarde ; simulation distante.
+## À décider
+Horloge, langage, sauvegarde, simulation distante, architecture IA.
+
+Format : numéro, titre, date, statut, contexte, décision, conséquences et critères de réévaluation.

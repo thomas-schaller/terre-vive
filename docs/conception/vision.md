@@ -8,9 +8,15 @@
 - D'autres héros peuvent intervenir indépendamment du joueur.
 - Le terrain est transformable : coupe d'arbres, abandon de champs, creusement, accès à des niveaux supérieurs ou inférieurs.
 
+## Décisions validées le 13 décembre 2026
+- Architecture hexagonale, vue du dessus en 2D.
+- Grille logique 3D : niveaux supérieurs et inférieurs générés uniquement à la demande.
+- Solo initial, évolution future vers le multijoueur.
+- Aucune évolution du monde lorsque le jeu est fermé.
+
 ## Propositions
 Gameplay émergent, causalité, persistance, liberté d'implication et absence de résultat garanti.
 Devise de travail : « Un monde dont vous êtes acteur, mais pas le maître. »
 
 ## Questions ouvertes
-Vue exacte, étendue du monde, rythme du temps, jeu solo ou multijoueur, évolution hors session, place d'une intrigue principale.
+Étendue du monde, rythme du temps, modalités du futur multijoueur, place d'une intrigue principale.

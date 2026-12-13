@@ -3,6 +3,9 @@
 ## Exigences
 Autonomie et effets visibles du joueur sans centralité systématique.
 
+## Décision validée
+Le monde ne progresse pas lorsque le jeu est fermé. La reprise restaure l'état et le temps sauvegardés sans rattrapage du temps réel.
+
 ## Propositions
 Horloge de simulation distincte du rendu. Pas de temps explicites par système : décisions locales fréquentes, économie quotidienne, démographie et végétation plus lentes.
 Appliquer les mêmes règles aux commandes du joueur et des PNJ.
@@ -15,4 +18,4 @@ Utiliser une graine aléatoire et un ordre de traitement stable pour les tests r
 ## Validation proposée
 Comparer des simulations issues du même état : joueur inactif, intervention du joueur, intervention autonome d'un PNJ. Vérifier les chaînes causales, invariants et transformations visibles.
 ## Questions ouvertes
-Cadence, règles chiffrées, résolution des combats distants, évolution hors session, conservation de l'historique.
+Cadence, règles chiffrées, résolution des combats distants, conservation de l'historique.

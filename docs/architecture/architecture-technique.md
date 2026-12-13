@@ -16,6 +16,9 @@ Génération horizontale : voisinage de Moore (8 cellules du même Z), distinct 
 ## Contraintes temporelles validées
 Facteur temporel 60 pendant le jeu actif : 1 seconde réelle = 1 minute virtuelle. Aucune accélération à la demande du joueur, aucune progression hors session, aucun besoin de sommeil obligatoire pour le joueur. Cycle jour/nuit et besoin de sommeil des PNJ en V1, contrairement au joueur. Calendrier complet, saisons, années et vieillissement reportés. En solo, inventaire, carte et dialogues suspendent l'ensemble de la simulation et son horloge sans rattrapage. Les PNJ ont un chronotype diurne/nocturne et une jauge d'énergie dépendant du cycle jour/nuit ; sommeil moyen cible de 8 heures virtuelles. Lever à 7 h et coucher à 19 h validés. Paramètres de fatigue, horaires individuels de sommeil, transition lumineuse, cadence et politique de pause multijoueur à définir. Tester l'absence de progression pendant la pause et la cohérence du sommeil sur plusieurs cycles.
 
+## Contraintes métier validées
+Jauges bornées 0–100 ; V1 : santé, endurance, fatigue liée au sommeil (PNJ uniquement). Un modèle de communauté commun aux camps de brigands et villages agricoles, distingués par leur faction. Les comportements favoris et hostilités permanentes des factions restent des propositions.
+
 ## Modalités proposées (non validées)
 Validation atomique des déplacements et éventuelles réservations de destination ; modalités de synchronisation entre interpolation et position logique. Politique de génération paramétrable derrière un port, avec graine et contexte de voisinage. Tester occupation exclusive, absence de relief en V1, persistance du terrain et distributions conditionnelles.
 Modèle de domaine indépendant des scènes ; application pour commandes et orchestration ; infrastructure pour sauvegarde/génération ; présentation Godot pour entrées, affichage et audio.

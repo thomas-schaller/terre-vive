@@ -14,6 +14,8 @@ Une minute réelle correspond à une heure virtuelle. Pas d'accélération du te
 
 En solo, ouvrir l'inventaire, consulter la carte ou engager un dialogue suspend la simulation du monde. Les PNJ dorment en moyenne 8 heures virtuelles, avec horaires variables selon leur chronotype diurne ou nocturne et leur jauge d'énergie. Le joueur reste exempt de besoin de sommeil.
 
+Lever du soleil à 7 h et coucher à 19 h. Les autres besoins des PNJ seront étudiés progressivement.
+
 ## Propositions
 Réservation de destination pour éviter les conflits simultanés ; modalités à valider.
 Boucle : observer une situation, choisir un objectif, agir, percevoir les conséquences, revenir constater l'évolution.

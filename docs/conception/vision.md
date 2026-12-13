@@ -35,7 +35,11 @@
 
 - Lever du soleil à 7 h, coucher à 19 h ; autres besoins des PNJ étudiés progressivement.
 
+- Jauges bornées de 0 à 100 ; V1 limitée à santé, fatigue/sommeil (PNJ uniquement) et endurance.
+- Camp de brigands et village agricole partagent le même modèle de communauté ; la faction les distingue, sans classe métier spécifique.
+
 ## Propositions
+Les factions pourraient avoir des comportements favoris et des ennemis permanents ; règles à valider.
 Gameplay émergent, causalité, persistance, liberté d'implication et absence de résultat garanti.
 Devise de travail : « Un monde dont vous êtes acteur, mais pas le maître. »
 

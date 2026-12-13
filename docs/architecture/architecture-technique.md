@@ -13,6 +13,9 @@ Déplacement en temps réel dans quatre directions cardinales (sans diagonale), 
 
 Génération horizontale : voisinage de Moore (8 cellules du même Z), distinct des quatre directions de déplacement. Seules les cellules déjà générées contribuent au contexte.
 
+## Contraintes temporelles validées
+Facteur temporel 60 pendant le jeu actif : 1 seconde réelle = 1 minute virtuelle. Aucune accélération à la demande du joueur, aucune progression hors session, aucun besoin de sommeil obligatoire pour le joueur. Politique de pause et cadence des systèmes à définir indépendamment du facteur temporel.
+
 ## Modalités proposées (non validées)
 Validation atomique des déplacements et éventuelles réservations de destination ; modalités de synchronisation entre interpolation et position logique. Politique de génération paramétrable derrière un port, avec graine et contexte de voisinage. Tester occupation exclusive, absence de relief en V1, persistance du terrain et distributions conditionnelles.
 Modèle de domaine indépendant des scènes ; application pour commandes et orchestration ; infrastructure pour sauvegarde/génération ; présentation Godot pour entrées, affichage et audio.

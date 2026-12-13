@@ -19,6 +19,8 @@ Facteur temporel 60 pendant le jeu actif : 1 seconde réelle = 1 minute virtuell
 ## Contraintes métier validées
 Jauges bornées 0–100 ; V1 : santé, endurance, fatigue liée au sommeil (PNJ uniquement). Un modèle de communauté commun aux camps de brigands et villages agricoles, distingués par leur faction. Les comportements favoris et hostilités permanentes des factions restent des propositions.
 
+Chaque personnage et communauté a exactement une faction existante ; une faction peut posséder plusieurs communautés et a un chef. Création, changement et destruction autorisés ; perte d'appartenance sans rattachement direct entraîne la création d'une faction. Préserver ces invariants lors des opérations métier. Succession, transferts collectifs et modalités de création/destruction restent à définir.
+
 ## Modalités proposées (non validées)
 Validation atomique des déplacements et éventuelles réservations de destination ; modalités de synchronisation entre interpolation et position logique. Politique de génération paramétrable derrière un port, avec graine et contexte de voisinage. Tester occupation exclusive, absence de relief en V1, persistance du terrain et distributions conditionnelles.
 Modèle de domaine indépendant des scènes ; application pour commandes et orchestration ; infrastructure pour sauvegarde/génération ; présentation Godot pour entrées, affichage et audio.

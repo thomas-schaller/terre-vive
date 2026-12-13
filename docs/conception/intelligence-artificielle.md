@@ -31,3 +31,5 @@ Périmètre V1 des jauges : santé, fatigue/énergie (PNJ seulement), endurance.
 
 ## Gouvernance des factions
 Chaque faction et chaque communauté a un chef ; le chef de faction appartient à sa faction et dirige aussi une communauté (validé). Le joueur peut exercer ces fonctions. Proposition : le chef oriente les objectifs stratégiques ; les communautés et personnages gardent une autonomie opérationnelle. Mode de décision, succession et autorité locale à valider.
+
+Communautés sédentaires : le chef est rattaché à sa communauté et sa faction détermine celle de la communauté ; il ne dirige qu'une seule communauté. Les caravanes sont rattachées à une communauté, sans constituer des communautés mobiles. Modalités de décision des caravanes à définir.

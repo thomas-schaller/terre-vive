@@ -8,8 +8,10 @@ Vue du dessus ; solo initial, évolution future vers le multijoueur.
 
 Déplacement case par case, une seule entité par case, cellule de taille équivalente à un personnage. Pas de relief en première version.
 
+Déplacement en temps réel dans huit directions avec interpolation graphique fluide entre cellules. Les objets au sol ne bloquent pas l'occupation d'une cellule par une entité bloquante.
+
 ## Propositions
-Interpolation graphique des déplacements, réservation de destination pour éviter les conflits simultanés ; ces modalités restent à valider.
+Réservation de destination pour éviter les conflits simultanés ; modalités à valider. Interdiction de traverser diagonalement des coins bloqués et durée des déplacements diagonaux à préciser.
 Boucle : observer une situation, choisir un objectif, agir, percevoir les conséquences, revenir constater l'évolution.
 Retours immédiats (témoins, récompenses), intermédiaires (trafic, stocks) et longs (constructions, démographie).
 Les actions modifient des conditions, pas nécessairement un résultat prédéterminé.

@@ -18,8 +18,8 @@ Une communauté active est sédentaire, possède au moins un bâtiment et au moi
 Un camp de brigands est une communauté fixe, pas un groupe nomade. Une communauté individuelle requiert donc aussi un bâtiment. La faction d'une communauté active découle de celle de son chef ; un changement de chef ou de faction du chef peut modifier son appartenance sans imposer celle des autres habitants.
 
 ## Révision des appartenances — 14 décembre 2026
-Un personnage peut être sans faction et sans communauté de rattachement. Chaque rattachement est au plus unique. La destruction d'une communauté par perte de son dernier bâtiment rend ses habitants survivants sans communauté et sans faction. La perte de faction n'impose plus la création automatique d'une nouvelle faction. Une communauté active conserve obligatoirement une faction, celle de son chef.
-Les règles de succession d'une faction ayant perdu son chef, et le devenir des caravanes rattachées à la communauté détruite, restent à définir. Les personnages rattachés à d'autres communautés ne sont pas automatiquement concernés par la destruction.
+Un personnage peut être sans faction et sans communauté de rattachement. Chaque rattachement est au plus unique. La destruction d'une communauté par perte de son dernier bâtiment rend ses habitants survivants sans communauté, mais ils conservent leur faction tant qu'elle existe. La perte de faction n'impose plus la création automatique d'une nouvelle faction. Une communauté active conserve obligatoirement une faction, celle de son chef.
+Le choix précis des successeurs reste à définir. Les personnages rattachés à d'autres communautés ne sont pas automatiquement concernés par la destruction.
 
 ## Modèle proposé
 Communauté : population, stocks, sécurité, moral, richesse, logement, territoire, faction.
@@ -38,3 +38,7 @@ Le chef pourrait orienter la stratégie et les objectifs collectifs ; les commun
 
 ## À valider
 Carte finie ou procédurale, géographie, factions, démographie, migrations et échelle des communautés.
+
+## Cycle de vie et rattachements — décisions validées le 14 décembre 2026
+Destruction d'une communauté : ses habitants survivants perdent uniquement leur rattachement communautaire ; ils conservent leur faction tant qu'elle existe. Une faction sans communauté est dissoute et ses membres deviennent sans faction. Un personnage sans faction ni communauté qui construit son premier bâtiment fonde simultanément une communauté et une faction. À la mort du chef de communauté, désigner un nouveau chef ; à la mort du chef de faction, désigner un successeur parmi les chefs de communauté de cette faction. Quitter une faction rend indépendant, quitter une communauté supprime uniquement le rattachement communautaire. Un personnage sans faction rejoignant une communauté adopte la faction de son chef. Une caravane dont la communauté est détruite est dissoute.
+Les critères de sélection des successeurs, la gestion d'une communauté sans candidat admissible et le devenir des membres et biens d'une caravane dissoute restent à définir. La dissolution d'une faction ne supprime pas les personnages ni leurs rattachements communautaires encore valides. Respecter les invariants de direction et traiter les transitions liées dans une même opération métier.

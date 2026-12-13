@@ -12,6 +12,7 @@ Action-RPG médiéval fantastique en 2D sous Godot. Le monde évolue indépendam
 - [Intelligence artificielle](docs/conception/intelligence-artificielle.md)
 - [Missions](docs/conception/missions.md)
 - [Environnement](docs/conception/environnement.md)
+- [Besoins et aspirations](docs/conception/besoins-personnages.md)
 - [Progression](docs/conception/progression.md)
 - [Architecture technique](docs/architecture/architecture-technique.md)
 - [Décisions architecturales](docs/adr/README.md)

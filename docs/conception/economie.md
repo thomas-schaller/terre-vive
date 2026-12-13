@@ -1,5 +1,8 @@
 # Économie
 
+## Décision validée
+Les caravanes sont rattachées à une communauté sédentaire ; elles ne constituent pas une communauté mobile. Les tribus nomades et compagnies itinérantes ne sont pas modélisées pour le moment. Composition, destination, mission, rattachement des membres et devenir en cas d'abandon de la communauté restent à définir.
+
 ## Proposition
 Stocks, production, consommation, échanges et capacités de stockage par communauté.
 Chaînes : champ → blé → moulin → farine → boulangerie ; forêt → bois → scierie ; mine → minerai → forge.

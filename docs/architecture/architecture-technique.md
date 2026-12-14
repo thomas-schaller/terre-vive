@@ -60,7 +60,7 @@ Appliquer la dissolution et les réaffiliations après résolution des changemen
 ## Territoire des communautés — décisions validées
 - Le territoire est défini cellule par cellule.
 - Une cellule appartient au plus à une communauté ; elle peut être sans propriétaire.
-- Le territoire d'une communauté est continu. La continuité orthogonale est la modalité proposée précédemment ; les détails de voisinage territorial et de niveaux verticaux restent à préciser.
+- Le territoire d'une communauté est continu. La continuité orthogonale est validée en V1 ; les niveaux verticaux restent à préciser.
 - Le territoire peut comprendre des cellules sans bâtiment.
 - Une communauté ne peut pas construire hors de son territoire : acquisition préalable des cellules nécessaire pour une extension. La fondation d'une nouvelle communauté doit établir son territoire initial en cohérence avec la construction du premier bâtiment ; ordre précis à définir.
 - L'exploitation de ressources hors du territoire est autorisée.
@@ -69,4 +69,14 @@ Appliquer la dissolution et les réaffiliations après résolution des changemen
 - Le territoire appartient à la communauté et non à sa faction. Un changement de faction ne modifie donc pas en lui-même le territoire.
 - Aucune limite maximale arbitraire de taille du territoire.
 
-À définir : mécanismes d'acquisition, cession et perte ; traitement d'une division du territoire, des enclaves, des bâtiments et des lieux abandonnés ; conditions d'exploitation des ressources et de passage sur un territoire tiers. Ne pas présumer d'un coût, délai, rayon, restriction diplomatique ou règle d'acquisition automatique.
+À définir : modalités de perte involontaire, traitement d'une division du territoire, transfert des bâtiments, passage sur un territoire tiers et motivations de l'expansion. Les règles d'acquisition, de cession et d'exploitation sont précisées ci-dessous.
+
+## Acquisition, cession et exploitation du territoire — décisions validées
+- Continuité orthogonale (quatre voisins horizontaux en V1), distincte du voisinage de génération de Moore.
+- Acquisition d'une cellule libre uniquement si elle est adjacente orthogonalement au territoire existant ; acquisition gratuite et instantanée, après génération de la cellule. La fondation initiale constitue un cas particulier à définir.
+- Pas d'acquisition unilatérale d'une cellule appartenant à une autre communauté. Cession volontaire autorisée, à condition de préserver la continuité du territoire ; les modalités de conquête/perte involontaire restent à définir et ne constituent pas une autorisation d'acquisition directe.
+- Exploitation libre des ressources des cellules sans propriétaire et de celles des communautés de même faction. Exploitation sans autorisation sur le territoire d'une autre faction : action hostile.
+- Les enclaves de cellules sans propriétaire sont autorisées.
+- Abandon ou destruction d'une communauté : libération de son territoire.
+- Une cellule non praticable, notamment une étendue d'eau, peut être acquise.
+- Les motivations et critères de choix des acquisitions, les conséquences diplomatiques d'une exploitation hostile, les modalités de transfert des bâtiments et la résolution d'une rupture involontaire de continuité restent à définir. Aucun coût ou délai d'acquisition des cellules libres à introduire.

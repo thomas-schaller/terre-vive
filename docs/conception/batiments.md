@@ -6,7 +6,7 @@
 - Les portes peuvent être ouvertes, fermées et verrouillées. Une porte fermée bloque le déplacement et la vision.
 - Les fenêtres permettent de voir à travers un mur, mais pas de le franchir en V1.
 - Les bâtiments peuvent avoir des formes irrégulières, plusieurs entrées et plusieurs pièces.
-- Un bâtiment peut être agrandi, partiellement détruit ou changer de fonction.
+- Un bâtiment peut être partiellement détruit ; agrandissement et modification reportés après la V1. Changement de fonction précédemment accepté, modalités et périmètre à préciser.
 - Plusieurs bâtiments peuvent partager un mur.
 - Un toit n'est pas obligatoire.
 - Étages et sous-sols sont reportés après la V1, en cohérence avec la grille logique 3D.
@@ -37,3 +37,13 @@ Définition de la complétude d'un bâtiment, intégrité des composants et du b
 - Modalités de consentement lorsqu'un bâtiment est sans propriétaire, arbitrage des permissions, sanctions des intrusions, revendication concurrente et modalités de vente/don restent à préciser.
 
 Modèle proposé : Building(owner: NONE | CHARACTER | COMMUNITY, accessPolicy, cells, components, function), composants physiques partagés référencés sans duplication. Ne pas confondre propriété territoriale, propriété du bâtiment, droits d'accès et occupation physique. Aucun choix de structure de stockage ni de mécanisme de verrouillage n'est imposé.
+
+## Construction, intégrité et fonctionnement — décisions validées
+- Construction avec ressources et durée ; présence physique d'un ou plusieurs constructeurs, sans profession spécialisée obligatoire. La compétence de construction influence vitesse et qualité.
+- Chantier interruptible avec conservation de la progression, ou abandonnable. Transport des matériaux jusqu'au chantier. Composants construits visibles, physiquement présents et utilisables individuellement.
+- V1 : plans prédéfinis uniquement. Construction libre, approche hybride, modifications et agrandissements de bâtiments existants reportés. La possibilité de remplacer un composant par un matériau différent (question 40) n'est pas validée ; report proposé. Modification des plans et reprise d'un chantier abandonné restent à confirmer.
+- Chaque composant et chaque objet a une intégrité actuelle et une intégrité maximale ; zéro entraîne la destruction. La robustesse est représentée par l'intégrité maximale, sans coefficient de résistance distinct. Les maxima dépendent notamment du matériau ; 100 pour une palissade en bois et 1000 pour un mur en pierre sont des exemples, non un barème. Les jauges de besoins des personnages restent bornées de 0 à 100.
+- Mur ou porte détruit : passage possible, sous réserve des autres obstacles. Réparation individuelle nécessitant des matériaux. Pas de dégradation temporelle des composants sauf abandon. Démantèlement volontaire avec récupération partielle des matériaux ; destruction produisant des débris.
+- Un bâtiment endommagé ne fonctionne plus. Un bâtiment inutilisable ne compte plus comme bâtiment de la communauté. Une seule fonction par bâtiment en V1.
+- Le matériau détermine les ressources nécessaires, influence le coût et la durée de construction ainsi que l'intégrité maximale.
+- À préciser : intégrité globale éventuelle (non validée), seuil exact d'état endommagé, critères de complétude, impact de la qualité sur l'intégrité, durée et quantité des réparations, gestion des débris, reprise des chantiers abandonnés et conséquence de la perte du dernier bâtiment opérationnel sur la communauté (immédiate ou autre politique à valider). Ne pas confondre utilisation physique d'un composant et fonctionnement du bâtiment.

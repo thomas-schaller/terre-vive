@@ -47,3 +47,17 @@ Un habitant peut changer directement de faction. Il ne peut pas abandonner volon
 ## Appartenance politique — règle révisée et validée
 Un personnage déjà affilié ne peut jamais quitter volontairement sa faction sans en rejoindre une autre, qu'il soit habitant ou non. Seule la dissolution de sa faction entraîne la perte de cette appartenance : s'il est rattaché à une communauté active, il adopte automatiquement la faction du chef de cette communauté ; sinon il devient indépendant. Un changement direct de faction ne supprime pas le rattachement communautaire. Un personnage indépendant qui rejoint une communauté adopte également la faction de son chef.
 Appliquer la dissolution et les réaffiliations après résolution des changements de chef et de communauté liés ; ne pas créer de faction automatiquement pour les membres d'une faction dissoute. Les modalités de succession non encore validées restent ouvertes.
+
+## Territoire des communautés — décisions validées
+- Le territoire est défini cellule par cellule.
+- Une cellule appartient au plus à une communauté ; elle peut être sans propriétaire.
+- Le territoire d'une communauté est continu. La continuité orthogonale est la modalité proposée précédemment ; les détails de voisinage territorial et de niveaux verticaux restent à préciser.
+- Le territoire peut comprendre des cellules sans bâtiment.
+- Une communauté ne peut pas construire hors de son territoire : acquisition préalable des cellules nécessaire pour une extension. La fondation d'une nouvelle communauté doit établir son territoire initial en cohérence avec la construction du premier bâtiment ; ordre précis à définir.
+- L'exploitation de ressources hors du territoire est autorisée.
+- Une communauté peut céder ou perdre des cellules.
+- Les territoires de communautés d'une même faction ou de factions ennemies peuvent être adjacents.
+- Le territoire appartient à la communauté et non à sa faction. Un changement de faction ne modifie donc pas en lui-même le territoire.
+- Aucune limite maximale arbitraire de taille du territoire.
+
+À définir : mécanismes d'acquisition, cession et perte ; traitement d'une division du territoire, des enclaves, des bâtiments et des lieux abandonnés ; conditions d'exploitation des ressources et de passage sur un territoire tiers. Ne pas présumer d'un coût, délai, rayon, restriction diplomatique ou règle d'acquisition automatique.

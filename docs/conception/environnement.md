@@ -22,3 +22,17 @@ Les changements de relief nécessitent des connexions de navigation explicites e
 Dimensions physiques et graphiques exactes, déclencheurs de génération, sémantique du terrain non généré, limites verticales, contraintes physiques, eau, saisons, rythme de régénération et limites de transformation.
 
 Le voisinage de déplacement (4 directions) est distinct du voisinage de génération horizontale (8 cellules).
+
+## Territoire des communautés — décisions validées
+- Le territoire est défini cellule par cellule.
+- Une cellule appartient au plus à une communauté ; elle peut être sans propriétaire.
+- Le territoire d'une communauté est continu. La continuité orthogonale est la modalité proposée précédemment ; les détails de voisinage territorial et de niveaux verticaux restent à préciser.
+- Le territoire peut comprendre des cellules sans bâtiment.
+- Une communauté ne peut pas construire hors de son territoire : acquisition préalable des cellules nécessaire pour une extension. La fondation d'une nouvelle communauté doit établir son territoire initial en cohérence avec la construction du premier bâtiment ; ordre précis à définir.
+- L'exploitation de ressources hors du territoire est autorisée.
+- Une communauté peut céder ou perdre des cellules.
+- Les territoires de communautés d'une même faction ou de factions ennemies peuvent être adjacents.
+- Le territoire appartient à la communauté et non à sa faction. Un changement de faction ne modifie donc pas en lui-même le territoire.
+- Aucune limite maximale arbitraire de taille du territoire.
+
+À définir : mécanismes d'acquisition, cession et perte ; traitement d'une division du territoire, des enclaves, des bâtiments et des lieux abandonnés ; conditions d'exploitation des ressources et de passage sur un territoire tiers. Ne pas présumer d'un coût, délai, rayon, restriction diplomatique ou règle d'acquisition automatique.

@@ -46,3 +46,6 @@ Le voisinage de déplacement (4 directions) est distinct du voisinage de génér
 - Abandon ou destruction d'une communauté : libération de son territoire.
 - Une cellule non praticable, notamment une étendue d'eau, peut être acquise.
 - Les motivations et critères de choix des acquisitions, les conséquences diplomatiques d'une exploitation hostile, les modalités de transfert des bâtiments et la résolution d'une rupture involontaire de continuité restent à définir. Aucun coût ou délai d'acquisition des cellules libres à introduire.
+
+## Structure physique des bâtiments — validée
+Bâtiments multicellulaires avec intérieurs accessibles ; murs bloquant déplacement et vision ; portes ouvrables, fermables et verrouillables, bloquantes lorsqu'elles sont fermées ; fenêtres laissant passer la vision mais non les personnages en V1. Formes irrégulières, pièces et entrées multiples, agrandissement, murs partagés, destruction partielle, toit facultatif et changement de fonction autorisés. Étages et sous-sols après la V1. Détails et questions ouvertes : batiments.md ; modèle fonctionnel distinct des composants physiques proposé, propriété et intégrité à définir.

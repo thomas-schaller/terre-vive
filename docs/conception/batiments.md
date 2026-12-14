@@ -12,7 +12,28 @@
 - Étages et sous-sols sont reportés après la V1, en cohérence avec la grille logique 3D.
 
 ## Modèle proposé
-Distinguer le bâtiment fonctionnel de ses composants physiques répartis sur la grille (sols intérieurs, murs, portes, fenêtres et éventuellement toit). Une cellule intérieure praticable n'empêche pas l'occupation par un personnage ; les composants bloquants obéissent à leurs propres règles. Le partage d'un mur ne doit pas créer deux composants physiques superposés ; modalités de références, propriété, entretien et destruction d'un mur partagé à définir.
+Distinguer le bâtiment fonctionnel de ses composants physiques répartis sur la grille (sols intérieurs, murs, portes, fenêtres et éventuellement toit). Une cellule intérieure praticable n'empêche pas l'occupation par un personnage ; les composants bloquants obéissent à leurs propres règles. Le partage d'un mur ne doit pas créer deux composants physiques superposés ; modalités de références et de mise en œuvre à définir ; règles métier de réparation et destruction précisées ci-dessous.
 
 ## Questions ouvertes
-Propriété et droits d'utilisation, définition de la complétude d'un bâtiment, intégrité des composants et du bâtiment, effets d'une destruction partielle, construction et agrandissement, visibilité exacte, accès par clé ou autre mécanisme, types et fonctions, dimensions, traitement des toits à l'affichage. Aucun choix de stockage, de dimensions ni de modèle de dégâts n'est validé.
+Définition de la complétude d'un bâtiment, intégrité des composants et du bâtiment, effets d'une destruction partielle, construction et agrandissement, visibilité exacte, accès par clé ou autre mécanisme, types et fonctions, dimensions, traitement des toits à l'affichage. Aucun choix de stockage, de dimensions ni de modèle de dégâts n'est validé.
+
+## Propriété, accès et murs partagés — décisions validées
+### Propriété
+- Un bâtiment possède au plus un propriétaire : personnage, communauté ou aucun. Une faction n'est pas directement propriétaire.
+- Un personnage peut posséder plusieurs bâtiments, y compris dans une communauté à laquelle il n'appartient pas ou sur le territoire d'une autre faction.
+- Vente, don, abandon volontaire et revendication d'un bâtiment sans propriétaire sont autorisés.
+- Au décès d'un propriétaire, sa communauté peut récupérer son bâtiment, en attendant les mécanismes d'héritage ; cas du propriétaire sans communauté à préciser.
+- La confiscation par une communauté est acceptée comme évolution ultérieure.
+- Le changement de faction d'une communauté ne modifie pas en lui-même la propriété de ses bâtiments.
+### Accès
+- Plusieurs personnages peuvent utiliser le même bâtiment. Le propriétaire peut autoriser ou interdire l'accès.
+- Accès public, accès réservé aux membres d'une faction, aux habitants d'une communauté ou à des personnages individuellement autorisés.
+- Une entrée physiquement possible mais non autorisée constitue une intrusion. La permission d'accès et l'état physique des portes sont distincts.
+- Location reportée à une évolution ultérieure.
+### Murs partagés
+- Un mur partagé est un unique élément physique ; sa destruction affecte les deux bâtiments.
+- Les deux propriétaires peuvent réparer ce mur.
+- Sa suppression volontaire requiert l'accord des deux propriétaires.
+- Modalités de consentement lorsqu'un bâtiment est sans propriétaire, arbitrage des permissions, sanctions des intrusions, revendication concurrente et modalités de vente/don restent à préciser.
+
+Modèle proposé : Building(owner: NONE | CHARACTER | COMMUNITY, accessPolicy, cells, components, function), composants physiques partagés référencés sans duplication. Ne pas confondre propriété territoriale, propriété du bâtiment, droits d'accès et occupation physique. Aucun choix de structure de stockage ni de mécanisme de verrouillage n'est imposé.

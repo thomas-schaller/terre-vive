@@ -28,3 +28,7 @@ Prévoir des rumeurs, des dialogues, des changements visuels et des services nou
 
 ## À valider
 Contrôles, paramètres de caméra, combat, difficulté, rythme, liberté de construction et place du scénario.
+
+## Orientation Action-RPG et périmètre des personnages — décisions validées
+Terre Vive est prioritairement un Action-RPG 2D en vue de dessus dans un monde autonome, et non un jeu de gestion. La simulation sert l'expérience de jeu ; limiter sa profondeur dans les premières versions et privilégier une tranche jouable. Les règles de simulation déjà validées constituent un cadre de conception, pas une obligation de tout implémenter dès le premier prototype. Le détail du phasage reste à valider.
+Pas de système général de caractéristiques intrinsèques (force, constitution, agilité, dextérité, intelligence, perception, volonté, charisme) dans les premières versions. Des caractéristiques pourront être introduites ultérieurement, mais elles seront fixes pour chaque personnage, sans progression. Les compétences et jauges précédemment validées restent distinctes. Les traits de personnalité permettent de différencier le comportement des personnages ; catalogue, échelle et évolution des traits restent à valider. Le leadership déjà validé pour les successions reste à préserver ; son reclassement éventuel comme trait de personnalité en V1 est une proposition, non une décision. Ne pas introduire de nouveau système de caractéristiques pour le seul leadership sans validation.

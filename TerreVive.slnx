@@ -1,0 +1,10 @@
+<Solution>
+  <Project Path="src/TerreVive.Domain/TerreVive.Domain.csproj" />
+  <Project Path="src/TerreVive.Application/TerreVive.Application.csproj" />
+  <Project Path="src/TerreVive.Infrastructure/TerreVive.Infrastructure.csproj" />
+  <Project Path="src/TerreVive.Godot/TerreVive.Godot.csproj" />
+  <Project Path="src/TerreVive.MonoGame/TerreVive.MonoGame.csproj" />
+  <Project Path="tests/TerreVive.Domain.Tests/TerreVive.Domain.Tests.csproj" />
+  <Project Path="tests/TerreVive.Application.Tests/TerreVive.Application.Tests.csproj" />
+  <Project Path="tests/TerreVive.Infrastructure.Tests/TerreVive.Infrastructure.Tests.csproj" />
+</Solution>

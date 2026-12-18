@@ -58,3 +58,6 @@ Comparer également temps de développement, quantité de code spécifique au mo
 
 ## Décision ultérieure
 Comparer les résultats et formaliser le choix dans un ADR. Ne pas maintenir deux moteurs pour le jeu final sans décision explicite. Le domaine commun et ses tests doivent rester réutilisables. Aucun prototype n'est implémenté par cette étude.
+
+## Jeux de référence
+Voir [les choix techniques de RimWorld et Dwarf Fortress](references-rimworld-dwarf-fortress.md) et leurs enseignements pour Terre Vive.

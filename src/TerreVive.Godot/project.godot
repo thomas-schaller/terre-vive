@@ -1,0 +1,7 @@
+config_version=5
+[application]
+config/name="Terre Vive - Godot"
+[dotnet]
+project/assembly_name="TerreVive.Godot"
+[rendering]
+renderer/rendering_method="gl_compatibility"

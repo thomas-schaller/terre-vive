@@ -8,3 +8,10 @@ export_credentials.cfg
 .vscode/
 .DS_Store
 *~
+
+# .NET build outputs
+**/bin/
+**/obj/
+**/TestResults/
+.vs/
+**/.godot/

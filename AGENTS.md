@@ -205,3 +205,6 @@ La simulation repose sur des ticks à pas de temps fixe, indépendants de la fr�
 
 ## Étude technologique ouverte
 Consulter [le comparatif des cinq solutions](docs/architecture/comparatif-moteurs.md). Une expérimentation Godot .NET / MonoGame sur un domaine C# commun est envisagée ; le protocole et le périmètre restent proposés. Ne pas considérer C# ni un moteur comme définitivement retenus avant décision explicite et ADR. Aucun prototype n'est encore implémenté.
+
+## Prototype comparatif — initialisation validée
+Sur implementation, suivre [le plan P0–P6](docs/architecture/initialisation-prototype.md). C# expérimental, xUnit, NSubstitute, TDD strict Red–Green–Refactor, dépendances centralisées. Ne pas implémenter de règles métier avant leur test. Les deux adaptateurs partagent le domaine et l'application. Le choix final du moteur reste ouvert.

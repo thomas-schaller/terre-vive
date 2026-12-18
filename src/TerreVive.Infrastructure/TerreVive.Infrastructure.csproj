@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../TerreVive.Application/TerreVive.Application.csproj"/>
+    <ProjectReference Include="../TerreVive.Domain/TerreVive.Domain.csproj"/>
+  </ItemGroup>
+</Project>

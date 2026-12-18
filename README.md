@@ -24,3 +24,6 @@ Action-RPG médiéval fantastique en 2D sous Godot. Le monde évolue indépendam
 
 Phase de conception. Aucun prototype Godot ni système de jeu implémenté.
 Les documents distinguent les exigences exprimées, les propositions et les questions ouvertes.
+
+## Prototype comparatif
+Voir [initialisation technique](docs/architecture/initialisation-prototype.md). Sur la branche implementation, utiliser .NET 10 SDK et `dotnet build TerreVive.slnx`, puis `dotnet test TerreVive.slnx`. Les projets sont initialisés sans gameplay ; compilation à vérifier.

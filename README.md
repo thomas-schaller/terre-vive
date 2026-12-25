@@ -27,3 +27,6 @@ Les documents distinguent les exigences exprimées, les propositions et les ques
 
 ## Prototype comparatif
 Voir [initialisation technique](docs/architecture/initialisation-prototype.md). Sur la branche implementation, utiliser .NET 10 SDK et `dotnet build TerreVive.slnx`, puis `dotnet test TerreVive.slnx`. Les projets sont initialisés sans gameplay ; compilation à vérifier.
+
+## Premier prototype P1
+Voir [les instructions de lancement](docs/architecture/prototype-p1.md). Deux adaptateurs et tests métier présents ; compilation et exécution à vérifier.

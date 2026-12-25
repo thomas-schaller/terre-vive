@@ -1,0 +1,4 @@
+# Premier prototype
+Carte fixe 32×32, Z=0, cellules 32 px, obstacles fixes, joueur unique, flèches directionnelles, caméra centrée, interpolation, 60 ticks/s et déplacement toutes les 12 ticks (5 cellules/s). Les deux adaptateurs utilisent PrototypeSession et World. Les formes graphiques sont temporaires (cercle Godot, carré MonoGame). Pas de PNJ, manette, génération, sauvegarde ni ordonnanceur général pour cet incrément.
+Tests écrits avant les classes, mais cycle RED/GREEN non exécuté faute de SDK vérifié. Compiler et tester avant de considérer le prototype validé.
+Commandes depuis la racine : dotnet test tests/TerreVive.Domain.Tests ; dotnet test tests/TerreVive.Application.Tests ; dotnet run --project src/TerreVive.MonoGame. Pour Godot, ouvrir src/TerreVive.Godot/project.godot dans Godot .NET compatible, compiler puis F6/F5 (scène Main). Les versions héritées de P0 restent à vérifier.

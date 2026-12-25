@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
   <ItemGroup><PackageReference Include="MonoGame.Framework.DesktopGL"/></ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../TerreVive.Application/TerreVive.Application.csproj"/>

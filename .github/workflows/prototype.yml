@@ -1,0 +1,22 @@
+name: Prototype .NET
+
+on:
+  push:
+    branches:
+      - implementation
+      - 'prototype/**'
+  pull_request:
+    branches: [implementation]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet test tests/TerreVive.Domain.Tests
+      - run: dotnet test tests/TerreVive.Application.Tests
+      - run: dotnet build TerreVive.slnx

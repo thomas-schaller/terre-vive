@@ -20,3 +20,26 @@ jobs:
       - run: dotnet test tests/TerreVive.Domain.Tests
       - run: dotnet test tests/TerreVive.Application.Tests
       - run: dotnet build TerreVive.slnx
+      - name: Benchmark smoke test (not performance measurement)
+        run: |
+          bash -n scripts/benchmark.sh
+          python3 -m py_compile scripts/benchmark-report.py
+          out=$(mktemp -d)
+          for run in 1 2; do
+            TERRE_VIVE_NPCS=100 TERRE_VIVE_BENCHMARK_WARMUP=0 TERRE_VIVE_BENCHMARK_DURATION=1 \
+              TERRE_VIVE_BENCHMARK_OUTPUT="$out/headless-100-r$run.json" \
+              dotnet run --no-build --project src/TerreVive.Benchmark
+          done
+          python3 scripts/benchmark-report.py "$out"
+          python3 - "$out" <<'PY'
+          import json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          a, b = [json.loads(p.read_text()) for p in sorted(root.glob("*.json"))]
+          for result in (a, b):
+              assert result["executedTicks"] == result["tickLatency"]["count"] == 60
+              assert result["framesPerSecond"] is None
+              assert result["elapsedSeconds"] > 0
+          assert a["positionSignature"] == b["positionSignature"]
+          assert a["generatedCellsEnd"] == b["generatedCellsEnd"]
+          assert "identique" in (root / "rapport.md").read_text()
+          PY

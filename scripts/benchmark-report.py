@@ -60,6 +60,10 @@ def report(directory):
     else:
         for (count, seed, tick), distinct in sorted(matched):
             lines.append(f"- {count} PNJ, graine {seed}, tick {tick} : {'identique' if distinct == 1 else 'DIVERGENCE'} (positions et nombre de cellules).")
+    code = directory / "code-lines.txt"
+    if code.exists():
+        lines.extend(["", "## Volume de code spécifique", "", "```", code.read_text().strip(), "```",
+                      "Les lignes C# des seuls adaptateurs sont comptées ; des aides de présentation communes ou spécifiques dans Application ne sont pas incluses. Ce n\u0027est pas une mesure de maintenabilité."])
     failures = directory / "failures.txt"
     if failures.exists():
         lines.extend(["", "## Échecs", "", "```", failures.read_text().strip(), "```"])

@@ -9,7 +9,10 @@
 - [ADR-0005 — Cellules, déplacement et occupation](0005-cellules-deplacement.md)
 - [ADR-0006 — Génération probabiliste contextuelle](0006-generation-probabiliste.md)
 
+## Décisions de simulation temporelle (formalisées le 1 janvier 2027)
+- [ADR-0007 — Temps de simulation et ordonnanceur](0007-temps-simulation.md)
+
 ## À décider
-Horloge, langage, sauvegarde, simulation distante, architecture IA.
+Langage et moteur définitifs, sauvegarde, simulation distante, architecture IA.
 
 Format : numéro, titre, date, statut, contexte, décision, conséquences et critères de réévaluation.

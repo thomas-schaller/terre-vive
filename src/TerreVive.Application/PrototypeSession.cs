@@ -20,13 +20,24 @@ public sealed class PrototypeSession
 
     public World World { get; }
     public long TickCount => scheduler.TickCount;
-    public bool IsPaused { get; set; }
+    private bool manualPause;
+    public PrototypeScreen Screen { get; private set; }
+    public bool IsPaused { get => manualPause || Screen != PrototypeScreen.None; set => manualPause = value; }
+    public int VirtualSecondsOfDay => (int)((TickCount % 86400 + 7 * 3600) % 86400);
+
+    public void ToggleScreen(PrototypeScreen screen)
+    {
+        if (screen == PrototypeScreen.None) { CloseScreen(); return; }
+        Screen = Screen == screen ? PrototypeScreen.None : screen;
+    }
+
+    public void CloseScreen() => Screen = PrototypeScreen.None;
     public DiagnosticMeasurements Measurements { get; } = new();
     public string VirtualTime
     {
         get
         {
-            var seconds = (TickCount % 86400 + 7 * 3600) % 86400;
+            var seconds = VirtualSecondsOfDay;
             return $"{seconds / 3600:00}:{seconds / 60 % 60:00}:{seconds % 60:00}";
         }
     }
@@ -42,9 +53,7 @@ public sealed class PrototypeSession
         random = new(seed);
 
         int size = npcCount <= 100 ? 32 : npcCount <= 500 ? 64 : 96;
-        World = new(size, size, new(8, 8, 0),
-            Enumerable.Range(4, 20).Where(y => y != 10 && y != 17).Select(y => new GridPosition(15, y, 0))
-            .Concat(Enumerable.Range(3, 9).Select(x => new GridPosition(x, 12, 0))));
+        World = new World(new GridPosition(8, 8, 0), seed, size);
         SpawnNpcs();
 
         // Movement has a stable order: player, then NPCs by identifier.
@@ -133,9 +142,9 @@ public sealed class PrototypeSession
             if (paths[id].Count > 0) continue;
             var from = World.Characters[id];
             var goal = new GridPosition(
-                Math.Clamp(from.X + random.Next(-8, 9), 0, World.Width - 1),
-                Math.Clamp(from.Y + random.Next(-8, 9), 0, World.Height - 1), 0);
-            var path = Pathfinder.Find(World, id, goal);
+                from.X + random.Next(-8, 9),
+                from.Y + random.Next(-8, 9), 0);
+            var path = Pathfinder.Find(World, id, goal, maxExpanded: 512);
             if (path is { Length: > 0 }) paths[id] = new(path);
         }
     }
@@ -150,4 +159,15 @@ public sealed class PrototypeSession
                 move.From.Y + (to.Y - move.From.Y) * progress);
     }
 
+    public (Direction Direction, int Frame) VisualAnimation(int id)
+    {
+        if (!movements.TryGetValue(id, out var movement)) return (Direction.South, 0);
+        var to = World.Characters[id];
+        var direction = to.X > movement.From.X ? Direction.East :
+            to.X < movement.From.X ? Direction.West :
+            to.Y < movement.From.Y ? Direction.North : Direction.South;
+        var elapsed = TickCount - movement.Tick + pendingTicks;
+        int frame = elapsed >= movementPeriod ? 0 : 1 + (int)(elapsed * 3 / movementPeriod);
+        return (direction, frame);
+    }
 }

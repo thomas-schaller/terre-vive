@@ -33,3 +33,6 @@ Voir [les instructions de lancement](docs/architecture/prototype-p1.md). Les deu
 
 ## Prototype P3 — simulation autonome
 Voir [les instructions et le protocole de comparaison](docs/architecture/prototype-p3.md). Horloge, ordonnanceur, PNJ, occupation exclusive, A* et diagnostics communs.
+
+## Prototype P4/P5 — génération et fonctionnalités graphiques
+Voir [P4 — génération du monde](docs/architecture/prototype-p4.md) et [P5 — comparaison graphique](docs/architecture/prototype-p5.md). Carte extensible, textures et animations, éclairage, carte locale et inventaire fictif ; le choix du moteur reste ouvert.

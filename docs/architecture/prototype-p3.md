@@ -1,6 +1,6 @@
 # Prototype P3 — temps et simulation autonome
 
-Extension expérimentale du prototype P1/P2 confirmée par le propriétaire. Le choix du moteur reste ouvert ; aucun choix définitif d'architecture IA n'est effectué.
+Extension expérimentale du prototype P1/P2 confirmée par le propriétaire. Ce document décrit l'état historique P3 ; les fonctionnalités suivantes sont détaillées dans [P4](prototype-p4.md) et [P5](prototype-p5.md). Le choix du moteur reste ouvert ; aucun choix définitif d'architecture IA n'est effectué.
 
 ## Comportements communs
 
@@ -50,7 +50,7 @@ Toutes les 0,5 seconde réelle environ (chronomètre monotone), le panneau affic
 
 Le budget théorique à 60 ticks/s est 16,67 ms par tick ; un pic peut dépasser ce seuil même si la cadence reste satisfaisante. Les mesures continuent quand le panneau est masqué afin de garder une fenêtre comparable. La texture est actualisée à la même cadence même si elle est masquée.
 
-Le propriétaire a constaté une fluidité similaire avec 100 et 1 000 PNJ dans les deux moteurs, sans mesures chiffrées exploitables. Le panneau intégré corrige l'absence d'indicateurs visibles dans Godot.
+Le propriétaire a constaté une fluidité similaire avec 100 et 1 000 PNJ dans les deux moteurs. Après la correction du panneau, il confirme une cadence d'environ 60 ticks/s dans les deux moteurs sur son poste Ubuntu. Les autres métriques n'ont pas été communiquées.
 
 Effectuer les mesures en lançant les moteurs séparément sur le même poste, même résolution (960×640 nominale), même nombre de PNJ, sans autre charge significative. Laisser tourner au moins une minute après démarrage, d'abord sans déplacer le joueur, puis en mouvement. Noter les FPS, les ticks/s, les coûts moyen et maximal des ticks, la fluidité et la mémoire RSS. Lancer Godot hors éditeur pour comparer les processus dans des conditions similaires si possible. Vérifier également F3 (un seul basculement par appui), Espace (ticks/s = 0 et heure figée après une fenêtre de mesure) puis la reprise. La synchronisation verticale peut limiter les FPS ; ces chiffres ne sont pas un benchmark complet du rendu.
 

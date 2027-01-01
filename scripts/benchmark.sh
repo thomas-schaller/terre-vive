@@ -48,6 +48,14 @@ out=$(realpath "$out")
     if [[ "$configuration" == Debug ]]; then "$godot" --version; fi
 } > "$out/machine.txt"
 
+# Count tracked adapter sources only, not generated bin/obj or shared application code.
+{
+    for project in Godot MonoGame; do
+        echo "TerreVive.$project (lignes C# suivies par Git)"
+        git ls-files -z -- "src/TerreVive.$project/*.cs" | xargs -0 -r wc -l
+    done
+} > "$out/code-lines.txt"
+
 dotnet build TerreVive.slnx -c "$configuration" > "$out/build.log" 2>&1 || { cat "$out/build.log"; exit 1; }
 failed=0
 run_one() {

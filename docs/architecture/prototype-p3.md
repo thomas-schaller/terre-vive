@@ -26,7 +26,7 @@ TERRE_VIVE_NPCS=100 godot --path src/TerreVive.Godot --editor
 
 Dans Godot, lancer la scène avec F5 après compilation. Adapter le nom de l'exécutable si la distribution Godot .NET porte un nom différent. La variable d'environnement doit être présente lors du démarrage de l'éditeur/processus. Sans variable : 10 PNJ ; 0 permet de retrouver le prototype sans PNJ.
 
-Commandes : flèches directionnelles, Espace (pause/reprise), Échap (quitter).
+Commandes : flèches directionnelles, Espace (pause/reprise), F3 (afficher/masquer les diagnostics), Échap (quitter).
 
 ## Comparaison
 
@@ -38,9 +38,21 @@ Commandes : flèches directionnelles, Espace (pause/reprise), Échap (quitter).
 | 500 | 64×64 |
 | 1000 | 96×96 |
 
-La barre de titre affiche toutes les demi-secondes les FPS, l'heure virtuelle, le nombre de PNJ, le compteur de ticks, le coût moyen des ticks sur le dernier lot de 60 et le coût du dernier tick. Le coût inclut les systèmes métier mais pas le rendu. Le budget théorique à 60 ticks/s est 16,67 ms par tick ; la moyenne ne suffit pas à caractériser les pics.
+Le panneau de diagnostic est visible par défaut en haut à gauche de la vue du jeu, indépendamment de la caméra et de la barre de titre (notamment dans l'éditeur Godot). F3 le masque ou le réaffiche sans mettre en pause la simulation. Les deux moteurs utilisent la même texture opaque générée en mémoire, avec une police bitmap provisoire, sans dépendance de rendu supplémentaire.
 
-Effectuer les mesures en lançant les moteurs séparément sur le même poste, même résolution (960×640 nominale), même nombre de PNJ, sans autre charge significative. Laisser tourner au moins une minute après démarrage, d'abord sans déplacer le joueur, puis en mouvement. Noter les FPS, les coûts des ticks, la fluidité et l'évolution de la mémoire si mesurée. La synchronisation verticale peut limiter les FPS ; ces chiffres ne sont pas un benchmark complet du rendu.
+Toutes les 0,5 seconde réelle environ (chronomètre monotone), le panneau affiche :
+
+- FPS : nombre de trames observées (boucle _Process dans Godot et Draw dans MonoGame) divisé par la durée réelle de l'intervalle ; il ne s'agit pas d'une mesure directe de la présentation GPU.
+- Heure virtuelle, nombre de PNJ et compteur cumulatif de ticks.
+- Ticks/s effectifs : nombre de ticks exécutés divisé par la durée réelle de l'intervalle.
+- Coûts moyen, maximal et dernier des ticks réellement exécutés pendant cet intervalle, en ms ; le coût inclut les systèmes métier mais pas le rendu. En absence de tick, les coûts affichent un tiret et la fréquence est nulle.
+- Mémoire RSS approximative du processus du jeu, en Mio (1 Mio = 1 048 576 octets), via Environment.WorkingSet ; pas la mémoire GPU ni celle de l'éditeur Godot s'il tourne séparément.
+
+Le budget théorique à 60 ticks/s est 16,67 ms par tick ; un pic peut dépasser ce seuil même si la cadence reste satisfaisante. Les mesures continuent quand le panneau est masqué afin de garder une fenêtre comparable. La texture est actualisée à la même cadence même si elle est masquée.
+
+Le propriétaire a constaté une fluidité similaire avec 100 et 1 000 PNJ dans les deux moteurs, sans mesures chiffrées exploitables. Le panneau intégré corrige l'absence d'indicateurs visibles dans Godot.
+
+Effectuer les mesures en lançant les moteurs séparément sur le même poste, même résolution (960×640 nominale), même nombre de PNJ, sans autre charge significative. Laisser tourner au moins une minute après démarrage, d'abord sans déplacer le joueur, puis en mouvement. Noter les FPS, les ticks/s, les coûts moyen et maximal des ticks, la fluidité et la mémoire RSS. Lancer Godot hors éditeur pour comparer les processus dans des conditions similaires si possible. Vérifier également F3 (un seul basculement par appui), Espace (ticks/s = 0 et heure figée après une fenêtre de mesure) puis la reprise. La synchronisation verticale peut limiter les FPS ; ces chiffres ne sont pas un benchmark complet du rendu.
 
 ## Limites
 

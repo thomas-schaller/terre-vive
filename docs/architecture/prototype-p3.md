@@ -45,3 +45,7 @@ Effectuer les mesures en lançant les moteurs séparément sur le même poste, m
 ## Limites
 
 Pas de cycle lumineux ni sommeil, pas de combat, génération, sauvegarde, architecture IA définitive ou multijoueur. La carte et les sprites sont temporaires. Pas de stratégie définitive de traitement du retard : tous les ticks dus sont exécutés, ce qui peut dégrader le rendu si la simulation est trop lente. Une cadence identique ne garantit pas des performances identiques. Les tests de charge automatisés vérifient les invariants et non un seuil de performance matériel. La recette graphique et les mesures comparatives sur Ubuntu restent à réaliser.
+
+## Validation automatisée
+
+Les tests ont été ajoutés avant l'implémentation. Le premier [run RED](https://github.com/thomas-schaller/terre-vive/actions/runs/53180721602) échoue sur les API d'occupation et de navigation encore absentes. Le [run GREEN](https://github.com/thomas-schaller/terre-vive/actions/runs/53180992591) confirme 10 tests domaine, 10 tests application et la compilation de TerreVive.slnx. Le [run suivant](https://github.com/thomas-schaller/terre-vive/actions/runs/53181149160) réussit également après harmonisation du fond. Les essais graphiques et mesures restent manuels.

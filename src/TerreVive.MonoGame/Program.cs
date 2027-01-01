@@ -18,12 +18,14 @@ public sealed class PrototypeGame : Game
     private const int Cell = 32;
     private readonly GraphicsDeviceManager graphics;
     private readonly PrototypeSession session = PrototypeSession.FromEnvironment();
-    private readonly Stopwatch frameTimer = Stopwatch.StartNew();
+    private readonly Stopwatch frameTimer = new();
     private SpriteBatch batch = null!;
     private Texture2D pixel = null!;
     private Texture2D sprite = null!;
     private bool spaceWasDown;
-    private int frames;
+    private bool f3WasDown;
+    private bool diagnosticsVisible = true;
+    private Texture2D diagnosticTexture = null!;
 
     public PrototypeGame()
     {
@@ -46,6 +48,9 @@ public sealed class PrototypeGame : Game
         pixel.SetData(new[] { Color.White });
         sprite = new(GraphicsDevice, PrototypeSprite.Size, PrototypeSprite.Size);
         sprite.SetData(PrototypeSprite.CreateRgba());
+        diagnosticTexture = new(GraphicsDevice, DiagnosticPanel.Width, DiagnosticPanel.Height);
+        diagnosticTexture.SetData(DiagnosticPanel.Render(session, default, Environment.WorkingSet));
+        frameTimer.Start();
     }
 
     protected override void Update(GameTime time)
@@ -55,6 +60,9 @@ public sealed class PrototypeGame : Game
         bool spaceDown = keys.IsKeyDown(Keys.Space);
         if (spaceDown && !spaceWasDown) session.IsPaused = !session.IsPaused;
         spaceWasDown = spaceDown;
+        bool f3Down = keys.IsKeyDown(Keys.F3);
+        if (f3Down && !f3WasDown) diagnosticsVisible = !diagnosticsVisible;
+        f3WasDown = f3Down;
 
         Direction? direction = keys.IsKeyDown(Keys.Up) ? Direction.North :
             keys.IsKeyDown(Keys.Down) ? Direction.South :
@@ -94,20 +102,27 @@ public sealed class PrototypeGame : Game
         }
         batch.End();
 
-        frames++;
+        session.Measurements.RecordFrame();
         var elapsed = frameTimer.Elapsed.TotalSeconds;
         if (elapsed >= 0.5)
         {
-            Window.Title = "Terre Vive - MonoGame | " + session.Diagnostics(frames / elapsed);
-            frames = 0;
+            var sample = session.Measurements.TakeSample(elapsed);
             frameTimer.Restart();
+            diagnosticTexture.SetData(DiagnosticPanel.Render(session, sample, Environment.WorkingSet));
+        }
+
+        if (diagnosticsVisible)
+        {
+            batch.Begin(samplerState: SamplerState.PointClamp);
+            batch.Draw(diagnosticTexture, new Vector2(DiagnosticPanel.Margin, DiagnosticPanel.Margin), Color.White);
+            batch.End();
         }
         base.Draw(time);
     }
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) { sprite?.Dispose(); pixel?.Dispose(); batch?.Dispose(); }
+        if (disposing) { diagnosticTexture?.Dispose(); sprite?.Dispose(); pixel?.Dispose(); batch?.Dispose(); }
         base.Dispose(disposing);
     }
 }

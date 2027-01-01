@@ -15,6 +15,8 @@ public sealed class DiagnosticMeasurements
     private double maximum;
     private double last;
 
+    public event Action<double>? TickRecorded;
+
     public void RecordFrame() => frames++;
 
     public void RecordTick(double milliseconds)
@@ -23,6 +25,7 @@ public sealed class DiagnosticMeasurements
         sum += milliseconds;
         maximum = Math.Max(maximum, milliseconds);
         last = milliseconds;
+        TickRecorded?.Invoke(milliseconds);
     }
 
     public DiagnosticSample TakeSample(double elapsedSeconds)

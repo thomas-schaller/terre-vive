@@ -6,6 +6,8 @@ namespace TerreVive.Application;
 public sealed class PrototypeSession
 {
     public const int TicksPerSecond = 60;
+    public const int MaxNpcCount = 10000;
+    public const int DefaultSeed = 42;
     public const int MovePeriod = 12;
     public const int DefaultDecisionPeriod = 30;
 
@@ -42,17 +44,18 @@ public sealed class PrototypeSession
         }
     }
 
-    public PrototypeSession(int npcCount = 0, int seed = 42, int movementPeriod = MovePeriod,
+    public PrototypeSession(int npcCount = 0, int seed = DefaultSeed, int movementPeriod = MovePeriod,
         int decisionPeriod = DefaultDecisionPeriod)
     {
-        if (npcCount < 0 || npcCount > 1000) throw new ArgumentOutOfRangeException(nameof(npcCount));
+        if (npcCount < 0 || npcCount > MaxNpcCount) throw new ArgumentOutOfRangeException(nameof(npcCount));
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(movementPeriod);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(decisionPeriod);
         this.npcCount = npcCount;
         this.movementPeriod = movementPeriod;
         random = new(seed);
 
-        int size = npcCount <= 100 ? 32 : npcCount <= 500 ? 64 : 96;
+        int size = npcCount <= 100 ? 32 : npcCount <= 500 ? 64 : npcCount <= 1000 ? 96 :
+            npcCount <= 5000 ? 224 : 320;
         World = new World(new GridPosition(8, 8, 0), seed, size);
         SpawnNpcs();
 
@@ -70,8 +73,8 @@ public sealed class PrototypeSession
     {
         var value = Environment.GetEnvironmentVariable("TERRE_VIVE_NPCS");
         if (string.IsNullOrWhiteSpace(value)) return new(10);
-        if (!int.TryParse(value, out var count) || count < 0 || count > 1000)
-            throw new ArgumentException("TERRE_VIVE_NPCS must be an integer from 0 to 1000.");
+        if (!int.TryParse(value, out var count) || count < 0 || count > MaxNpcCount)
+            throw new ArgumentException($"TERRE_VIVE_NPCS must be an integer from 0 to {MaxNpcCount}.");
         return new(count);
     }
 
@@ -84,6 +87,8 @@ public sealed class PrototypeSession
             var p = new GridPosition(x, y, 0);
             if (World.IsFree(p) && Math.Abs(x - 8) + Math.Abs(y - 8) > 2) cells.Add(p);
         }
+        if (cells.Count < npcCount)
+            throw new InvalidOperationException("Not enough walkable cells for this population.");
         for (int i = 0; i < npcCount; i++)
         {
             int index = random.Next(i, cells.Count);

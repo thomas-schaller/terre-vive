@@ -1,20 +1,38 @@
+using TerreVive.Domain;
+
 namespace TerreVive.Application;
 
-// Small temporary RGBA sprite, independent of graphics engines.
 public static class PrototypeSprite
 {
     public const int Size = 22;
-    public static byte[] CreateRgba()
+    public const int FrameCount = 4;
+    public static byte[] CreateRgba(Direction direction = Direction.South, int frame = 0)
     {
         var bytes = new byte[Size * Size * 4];
+        int step = frame == 1 ? -2 : frame == 3 ? 2 : 0;
         for (int y = 0; y < Size; y++)
         for (int x = 0; x < Size; x++)
         {
-            double dx = x + 0.5 - Size / 2.0;
-            double dy = y + 0.5 - Size / 2.0;
-            var index = (y * Size + x) * 4;
-            if (dx * dx + dy * dy > Size * Size / 4.0) continue;
-            bytes[index] = bytes[index + 1] = bytes[index + 2] = bytes[index + 3] = 255;
+            // Rotate the walk pose, including feet, to face the chosen direction.
+            (int u, int v) = direction switch
+            {
+                Direction.North => (Size - 1 - x, Size - 1 - y),
+                Direction.East => (y, Size - 1 - x),
+                Direction.West => (Size - 1 - y, x),
+                _ => (x, y)
+            };
+            bool head = (u - 11) * (u - 11) + (v - 7) * (v - 7) <= 25;
+            bool torso = u >= 6 && u <= 15 && v >= 9 && v <= 15;
+            bool feet = (u >= 6 && u <= 9 && v >= 15 + step && v <= 19 + step) ||
+                        (u >= 12 && u <= 15 && v >= 15 - step && v <= 19 - step);
+            bool arms = (u >= 3 && u <= 5 && v >= 10 - step && v <= 14 - step) ||
+                        (u >= 16 && u <= 18 && v >= 10 + step && v <= 14 + step);
+            if (!head && !torso && !feet && !arms) continue;
+            int index = (y * Size + x) * 4;
+            byte shade = head ? (byte)255 : feet ? (byte)145 : (byte)220;
+            if (head && v >= 8 && (u == 9 || u == 13)) shade = 75;
+            bytes[index] = bytes[index + 1] = bytes[index + 2] = shade;
+            bytes[index + 3] = 255;
         }
         return bytes;
     }

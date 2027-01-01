@@ -15,23 +15,25 @@ public static class Program
 
 public sealed class PrototypeGame : Game
 {
-    private const int Cell = 32;
+    private const int Cell = PrototypeTerrain.Size;
     private readonly GraphicsDeviceManager graphics;
     private readonly PrototypeSession session = PrototypeSession.FromEnvironment();
     private readonly Stopwatch frameTimer = new();
     private SpriteBatch batch = null!;
-    private Texture2D pixel = null!;
-    private Texture2D sprite = null!;
-    private bool spaceWasDown;
-    private bool f3WasDown;
+    private readonly Texture2D[,] sprites = new Texture2D[4, PrototypeSprite.FrameCount];
+    private readonly Texture2D[] terrainTiles = new Texture2D[4];
+    private Texture2D diagnosticTexture = null!, hudTexture = null!, panelTexture = null!;
+    private KeyboardState previousKeys;
+    private MouseState previousMouse;
     private bool diagnosticsVisible = true;
-    private Texture2D diagnosticTexture = null!;
+    private PrototypeScreen displayedScreen;
 
     public PrototypeGame()
     {
         graphics = new(this) { PreferredBackBufferWidth = 960, PreferredBackBufferHeight = 640,
             SynchronizeWithVerticalRetrace = true };
         IsFixedTimeStep = false;
+        IsMouseVisible = true;
         Window.Title = "Terre Vive - MonoGame";
     }
 
@@ -41,34 +43,75 @@ public sealed class PrototypeGame : Game
         return new(p.X * Cell + Cell / 2f, p.Y * Cell + Cell / 2f);
     }
 
+    private Texture2D Texture(int width, int height, byte[] pixels)
+    {
+        var texture = new Texture2D(GraphicsDevice, width, height);
+        texture.SetData(pixels);
+        return texture;
+    }
+
     protected override void LoadContent()
     {
         batch = new(GraphicsDevice);
-        pixel = new(GraphicsDevice, 1, 1);
-        pixel.SetData(new[] { Color.White });
-        sprite = new(GraphicsDevice, PrototypeSprite.Size, PrototypeSprite.Size);
-        sprite.SetData(PrototypeSprite.CreateRgba());
-        diagnosticTexture = new(GraphicsDevice, DiagnosticPanel.Width, DiagnosticPanel.Height);
-        diagnosticTexture.SetData(DiagnosticPanel.Render(session, default, Environment.WorkingSet));
+        foreach (var direction in Enum.GetValues<Direction>())
+        for (int frame = 0; frame < PrototypeSprite.FrameCount; frame++)
+            sprites[(int)direction, frame] = Texture(PrototypeSprite.Size, PrototypeSprite.Size,
+                PrototypeSprite.CreateRgba(direction, frame));
+        foreach (var terrain in Enum.GetValues<TerrainType>())
+            terrainTiles[(int)terrain] = Texture(Cell, Cell, PrototypeTerrain.CreateRgba(terrain));
+
+        diagnosticTexture = Texture(DiagnosticPanel.Width, DiagnosticPanel.Height,
+            DiagnosticPanel.Render(session, default, Environment.WorkingSet));
+        hudTexture = Texture(PrototypeUi.HudWidth, PrototypeUi.HudHeight, PrototypeUi.RenderHud());
+        panelTexture = new(GraphicsDevice, PrototypeUi.PanelWidth, PrototypeUi.PanelHeight);
         frameTimer.Start();
     }
+
+    private Point HudPosition => new(12, Math.Max(0, GraphicsDevice.Viewport.Height - PrototypeUi.HudHeight - 12));
+    private Point PanelPosition => new(Math.Max(0, (GraphicsDevice.Viewport.Width - PrototypeUi.PanelWidth) / 2),
+        Math.Max(0, (GraphicsDevice.Viewport.Height - PrototypeUi.PanelHeight) / 2));
 
     protected override void Update(GameTime time)
     {
         var keys = Keyboard.GetState();
-        if (keys.IsKeyDown(Keys.Escape)) { Exit(); return; }
-        bool spaceDown = keys.IsKeyDown(Keys.Space);
-        if (spaceDown && !spaceWasDown) session.IsPaused = !session.IsPaused;
-        spaceWasDown = spaceDown;
-        bool f3Down = keys.IsKeyDown(Keys.F3);
-        if (f3Down && !f3WasDown) diagnosticsVisible = !diagnosticsVisible;
-        f3WasDown = f3Down;
+        bool Pressed(Keys key) => keys.IsKeyDown(key) && !previousKeys.IsKeyDown(key);
+        bool screenWasOpen = session.Screen != PrototypeScreen.None;
+
+        if (Pressed(Keys.Escape))
+        {
+            if (screenWasOpen) session.CloseScreen();
+            else { Exit(); return; }
+        }
+        if (Pressed(Keys.Space) && session.Screen == PrototypeScreen.None) session.IsPaused = !session.IsPaused;
+        if (Pressed(Keys.F3)) diagnosticsVisible = !diagnosticsVisible;
+        if (Pressed(Keys.M)) session.ToggleScreen(PrototypeScreen.Map);
+        if (Pressed(Keys.I)) session.ToggleScreen(PrototypeScreen.Inventory);
+        previousKeys = keys;
+
+        var mouse = Mouse.GetState();
+        if (mouse.LeftButton == ButtonState.Pressed && previousMouse.LeftButton != ButtonState.Pressed)
+        {
+            var panel = PanelPosition;
+            var hud = HudPosition;
+            if (session.Screen != PrototypeScreen.None &&
+                new Rectangle(panel.X + 300, panel.Y + 10, 128, 28).Contains(mouse.Position))
+                session.CloseScreen();
+            else if (session.Screen == PrototypeScreen.None ||
+                !new Rectangle(panel.X, panel.Y, PrototypeUi.PanelWidth, PrototypeUi.PanelHeight).Contains(mouse.Position))
+            {
+                if (new Rectangle(hud.X + 12, hud.Y + 78, 150, 26).Contains(mouse.Position))
+                    session.ToggleScreen(PrototypeScreen.Map);
+                else if (new Rectangle(hud.X + 172, hud.Y + 78, 176, 26).Contains(mouse.Position))
+                    session.ToggleScreen(PrototypeScreen.Inventory);
+            }
+        }
+        previousMouse = mouse;
 
         Direction? direction = keys.IsKeyDown(Keys.Up) ? Direction.North :
             keys.IsKeyDown(Keys.Down) ? Direction.South :
             keys.IsKeyDown(Keys.Left) ? Direction.West :
             keys.IsKeyDown(Keys.Right) ? Direction.East : null;
-        session.Advance(time.ElapsedGameTime.TotalSeconds, direction);
+        if (!screenWasOpen) session.Advance(time.ElapsedGameTime.TotalSeconds, direction);
         base.Update(time);
     }
 
@@ -78,27 +121,31 @@ public sealed class PrototypeGame : Game
         var center = Center(World.PlayerId);
         var half = new Vector2(GraphicsDevice.Viewport.Width / 2f, GraphicsDevice.Viewport.Height / 2f);
         var offset = half - center;
-        var left = Math.Max(0, (int)Math.Floor((center.X - half.X) / Cell));
-        var right = Math.Min(session.World.Width - 1, (int)Math.Floor((center.X + half.X) / Cell));
-        var top = Math.Max(0, (int)Math.Floor((center.Y - half.Y) / Cell));
-        var bottom = Math.Min(session.World.Height - 1, (int)Math.Floor((center.Y + half.Y) / Cell));
+        var left = (int)Math.Floor((center.X - half.X) / Cell);
+        var right = (int)Math.Floor((center.X + half.X) / Cell);
+        var top = (int)Math.Floor((center.Y - half.Y) / Cell);
+        var bottom = (int)Math.Floor((center.Y + half.Y) / Cell);
 
+        // MonoGame applies ambient lighting explicitly to each world draw.
+        var ambient = Daylight.Ambient(session.VirtualSecondsOfDay);
+        var light = new Color(ambient.Red, ambient.Green, ambient.Blue);
         batch.Begin(samplerState: SamplerState.PointClamp,
             transformMatrix: Matrix.CreateTranslation(offset.X, offset.Y, 0));
         for (int y = top; y <= bottom; y++)
         for (int x = left; x <= right; x++)
-        {
-            var color = session.World.IsBlocked(new(x, y, 0)) ? new Color(89, 100, 92) :
-                (x + y) % 2 == 0 ? new Color(145, 173, 114) : new Color(154, 183, 122);
-            batch.Draw(pixel, new Rectangle(x * Cell, y * Cell, Cell - 1, Cell - 1), color);
-        }
+            if (session.World.TryGetTerrain(new(x, y, 0), out var terrain))
+                batch.Draw(terrainTiles[(int)terrain], new Rectangle(x * Cell, y * Cell, Cell, Cell), light);
 
         foreach (var character in session.World.Characters)
         {
             var p = Center(character.Key);
             if (Math.Abs(p.X - center.X) > half.X + Cell || Math.Abs(p.Y - center.Y) > half.Y + Cell) continue;
-            var color = character.Key == World.PlayerId ? new Color(54, 93, 158) : new Color(179, 75, 57);
-            batch.Draw(sprite, new Rectangle((int)Math.Floor(p.X - 11), (int)Math.Floor(p.Y - 11), 22, 22), color);
+            var tint = character.Key == World.PlayerId ? new Rgb(82, 127, 206) : new Rgb(220, 105, 81);
+            var lit = tint.Multiply(ambient);
+            var pose = session.VisualAnimation(character.Key);
+            batch.Draw(sprites[(int)pose.Direction, pose.Frame],
+                new Rectangle((int)Math.Floor(p.X - 11), (int)Math.Floor(p.Y - 11), PrototypeSprite.Size, PrototypeSprite.Size),
+                new Color(lit.Red, lit.Green, lit.Blue));
         }
         batch.End();
 
@@ -110,19 +157,32 @@ public sealed class PrototypeGame : Game
             frameTimer.Restart();
             diagnosticTexture.SetData(DiagnosticPanel.Render(session, sample, Environment.WorkingSet));
         }
+        if (session.Screen != displayedScreen && session.Screen != PrototypeScreen.None)
+            panelTexture.SetData(PrototypeUi.RenderPanel(session.Screen, session.World));
+        displayedScreen = session.Screen;
 
+        // Explicit screen-space drawing and hit testing, without a UI library.
+        batch.Begin(samplerState: SamplerState.PointClamp);
         if (diagnosticsVisible)
-        {
-            batch.Begin(samplerState: SamplerState.PointClamp);
             batch.Draw(diagnosticTexture, new Vector2(DiagnosticPanel.Margin, DiagnosticPanel.Margin), Color.White);
-            batch.End();
-        }
+        batch.Draw(hudTexture, HudPosition.ToVector2(), Color.White);
+        if (session.Screen != PrototypeScreen.None)
+            batch.Draw(panelTexture, PanelPosition.ToVector2(), Color.White);
+        batch.End();
         base.Draw(time);
     }
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) { diagnosticTexture?.Dispose(); sprite?.Dispose(); pixel?.Dispose(); batch?.Dispose(); }
+        if (disposing)
+        {
+            diagnosticTexture?.Dispose();
+            hudTexture?.Dispose();
+            panelTexture?.Dispose();
+            foreach (var sprite in sprites) sprite?.Dispose();
+            foreach (var tile in terrainTiles) tile?.Dispose();
+            batch?.Dispose();
+        }
         base.Dispose(disposing);
     }
 }

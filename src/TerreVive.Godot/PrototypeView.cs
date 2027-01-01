@@ -1,4 +1,5 @@
 using Godot;
+using System.Diagnostics;
 using TerreVive.Application;
 using TerreVive.Domain;
 
@@ -10,7 +11,10 @@ public partial class PrototypeView : Node2D
     private Camera2D camera = null!;
     private Texture2D sprite = null!;
     private bool spaceWasDown;
-    private double diagnosticElapsed;
+    private bool f3WasDown;
+    private readonly Stopwatch frameTimer = new();
+    private ImageTexture diagnosticTexture = null!;
+    private TextureRect diagnosticView = null!;
     private const int Cell = 32;
 
     public override void _Ready()
@@ -22,6 +26,19 @@ public partial class PrototypeView : Node2D
         camera = new Camera2D { Position = Center(World.PlayerId) };
         AddChild(camera);
         camera.MakeCurrent();
+
+        var layer = new CanvasLayer { Layer = 10 };
+        AddChild(layer);
+        diagnosticTexture = ImageTexture.CreateFromImage(CreateDiagnosticImage(default));
+        diagnosticView = new TextureRect
+        {
+            Texture = diagnosticTexture,
+            Position = new Vector2(DiagnosticPanel.Margin, DiagnosticPanel.Margin),
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            TextureFilter = TextureFilterEnum.Nearest
+        };
+        layer.AddChild(diagnosticView);
+        frameTimer.Start();
     }
 
     private Vector2 Center(int id)
@@ -36,6 +53,9 @@ public partial class PrototypeView : Node2D
         bool spaceDown = Input.IsPhysicalKeyPressed(Key.Space);
         if (spaceDown && !spaceWasDown) session.IsPaused = !session.IsPaused;
         spaceWasDown = spaceDown;
+        bool f3Down = Input.IsPhysicalKeyPressed(Key.F3);
+        if (f3Down && !f3WasDown) diagnosticView.Visible = !diagnosticView.Visible;
+        f3WasDown = f3Down;
 
         Direction? direction = Input.IsPhysicalKeyPressed(Key.Up) ? Direction.North :
             Input.IsPhysicalKeyPressed(Key.Down) ? Direction.South :
@@ -44,14 +64,20 @@ public partial class PrototypeView : Node2D
 
         session.Advance(delta, direction);
         camera.Position = Center(World.PlayerId);
-        diagnosticElapsed += delta;
-        if (diagnosticElapsed >= 0.5)
+        session.Measurements.RecordFrame();
+        var elapsed = frameTimer.Elapsed.TotalSeconds;
+        if (elapsed >= 0.5)
         {
-            GetWindow().Title = "Terre Vive - Godot | " + session.Diagnostics(Engine.GetFramesPerSecond());
-            diagnosticElapsed = 0;
+            var sample = session.Measurements.TakeSample(elapsed);
+            frameTimer.Restart();
+            diagnosticTexture.Update(CreateDiagnosticImage(sample));
         }
         QueueRedraw();
     }
+
+    private Image CreateDiagnosticImage(DiagnosticSample sample) =>
+        Image.CreateFromData(DiagnosticPanel.Width, DiagnosticPanel.Height, false,
+            Image.Format.Rgba8, DiagnosticPanel.Render(session, sample, System.Environment.WorkingSet));
 
     public override void _Draw()
     {

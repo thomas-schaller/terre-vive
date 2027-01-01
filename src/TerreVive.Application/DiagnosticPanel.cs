@@ -7,7 +7,7 @@ namespace TerreVive.Application;
 public static class DiagnosticPanel
 {
     public const int Width = 400;
-    public const int Height = 216;
+    public const int Height = 252;
     public const int Margin = 12;
     private const int Scale = 2;
     private const int LineHeight = 18;
@@ -62,7 +62,9 @@ public static class DiagnosticPanel
         Row(7, "MAXIMUM (MS)", Cost(sample.MaxTickMilliseconds));
         Row(8, "DERNIER (MS)", Cost(sample.LastTickMilliseconds));
         Row(9, "MEMOIRE RSS (MIO)", Format(workingSetBytes / 1048576.0, "0.0"));
-        Write(pixels, "F3 MASQUER", Margin, Margin + 10 * LineHeight, 160, 180, 171);
+        Row(10, "CELLULES", session.World.GeneratedCellCount.ToString(CultureInfo.InvariantCulture));
+        Row(11, "POSITION", $"{session.World.Position.X}/{session.World.Position.Y}");
+        Write(pixels, "F3 MASQUER", Margin, Margin + 12 * LineHeight, 160, 180, 171);
         return pixels;
 
         void Row(int index, string label, string value)
@@ -76,7 +78,11 @@ public static class DiagnosticPanel
     private static void Right(byte[] pixels, string text, int y, byte red, byte green, byte blue) =>
         Write(pixels, text, Width - Margin - text.Length * 6 * Scale, y, red, green, blue);
 
-    private static void Write(byte[] pixels, string text, int x, int y, byte red, byte green, byte blue)
+    private static void Write(byte[] pixels, string text, int x, int y, byte red, byte green, byte blue) =>
+        WriteText(pixels, Width, Height, text, x, y, red, green, blue);
+
+    internal static void WriteText(byte[] pixels, int width, int height, string text,
+        int x, int y, byte red, byte green, byte blue)
     {
         foreach (var character in text)
         {
@@ -91,8 +97,8 @@ public static class DiagnosticPanel
                     {
                         int px = x + column * Scale + dx;
                         int py = y + row * Scale + dy;
-                        if (px < 0 || px >= Width || py < 0 || py >= Height) continue;
-                        int offset = (py * Width + px) * 4;
+                        if (px < 0 || px >= width || py < 0 || py >= height) continue;
+                        int offset = (py * width + px) * 4;
                         pixels[offset] = red;
                         pixels[offset + 1] = green;
                         pixels[offset + 2] = blue;

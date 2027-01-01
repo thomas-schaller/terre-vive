@@ -35,7 +35,7 @@ public static class Pathfinder
                 return path.ToArray();
             }
 
-            if (++expanded >= maxExpanded) return null;
+            if (expanded++ >= maxExpanded) return null;
             foreach (var direction in Directions)
             {
                 var next = current.Position.Step(direction);

@@ -17,14 +17,11 @@ public sealed class PrototypeSession
     private readonly int movementPeriod;
     private Direction? input;
     private double pendingTicks;
-    private double accumulatedMilliseconds;
-    private int measuredTicks;
 
     public World World { get; }
     public long TickCount => scheduler.TickCount;
     public bool IsPaused { get; set; }
-    public double MeanTickMilliseconds { get; private set; }
-    public double LastTickMilliseconds { get; private set; }
+    public DiagnosticMeasurements Measurements { get; } = new();
     public string VirtualTime
     {
         get
@@ -106,14 +103,7 @@ public sealed class PrototypeSession
         input = direction;
         var start = Stopwatch.GetTimestamp();
         scheduler.Tick();
-        LastTickMilliseconds = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-        accumulatedMilliseconds += LastTickMilliseconds;
-        if (++measuredTicks == TicksPerSecond)
-        {
-            MeanTickMilliseconds = accumulatedMilliseconds / measuredTicks;
-            measuredTicks = 0;
-            accumulatedMilliseconds = 0;
-        }
+        Measurements.RecordTick(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
     }
 
     private void MoveCharacters(long tick)
@@ -160,7 +150,4 @@ public sealed class PrototypeSession
                 move.From.Y + (to.Y - move.From.Y) * progress);
     }
 
-    public string Diagnostics(double fps) =>
-        $"FPS {fps:0} | {VirtualTime} | NPCs {npcCount} | Tick {TickCount} | Mean {MeanTickMilliseconds:0.000} ms | Last {LastTickMilliseconds:0.000} ms"
-        + (IsPaused ? " | PAUSED" : "");
 }

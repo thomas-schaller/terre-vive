@@ -41,3 +41,11 @@ Les fonctions natives utilisées par Godot facilitent la création de contrôles
 ## Validation automatisée
 
 Les tests de génération et de présentation ont été écrits avant l'implémentation. Le [run RED](https://github.com/thomas-schaller/terre-vive/actions/runs/53190319407) échoue sur les types de génération absents. Le [run GREEN](https://github.com/thomas-schaller/terre-vive/actions/runs/53190867177) valide les deux adaptateurs et 38 tests, puis le [run final](https://github.com/thomas-schaller/terre-vive/actions/runs/53191186661) valide 18 tests domaine, 23 tests application (41 au total) et la compilation de toute la solution sans erreur ni avertissement. La recette graphique et les mesures de performance restent à effectuer manuellement sur Ubuntu.
+
+## Retour de recette et correction Godot
+
+Le propriétaire observe l'assombrissement à 19 h dans les deux moteurs, conforme au cycle prévu. Dans Godot, les jauges apparaissaient comme un cadre gris transparent et les raccourcis M/I ne réagissaient pas, alors que les boutons fonctionnaient.
+
+Correction limitée à l'adaptateur Godot : styles explicites de fond et remplissage des ProgressBar, plage 0–100 et valeur de démonstration 100 après ajout au parent ; traitement des événements clavier logiques dans _Input, avant la GUI, avec caractère Unicode en complément pour les dispositions AZERTY/QWERTY. Les événements de répétition et raccourcis avec Ctrl/Alt/Meta sont ignorés. Aucun changement de simulation, de luminosité ou de MonoGame.
+
+Recette à répéter dans Godot, avec le jeu ayant le focus : vérifier le remplissage vert de Santé et jaune d'Endurance, appuyer sur M puis M (ouvrir/fermer), I puis I, maintenir une touche (pas de basculements répétés), et vérifier les boutons, Échap et la pause sans rattrapage. Tester si possible en jeu intégré à l'éditeur et dans une fenêtre indépendante. La compilation et les tests du cœur ne remplacent pas cette recette visuelle.

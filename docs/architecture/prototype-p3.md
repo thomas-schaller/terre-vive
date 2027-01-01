@@ -61,3 +61,5 @@ Pas de cycle lumineux ni sommeil, pas de combat, génération, sauvegarde, archi
 ## Validation automatisée
 
 Les tests ont été ajoutés avant l'implémentation. Le premier [run RED](https://github.com/thomas-schaller/terre-vive/actions/runs/53180721602) échoue sur les API d'occupation et de navigation encore absentes. Le [run GREEN](https://github.com/thomas-schaller/terre-vive/actions/runs/53180992591) confirme 10 tests domaine, 10 tests application et la compilation de TerreVive.slnx. Le [run suivant](https://github.com/thomas-schaller/terre-vive/actions/runs/53181149160) réussit également après harmonisation du fond. Les essais graphiques et mesures restent manuels.
+
+Correction diagnostics : [RED](https://github.com/thomas-schaller/terre-vive/actions/runs/53184559583) sur les nouveaux types encore absents, puis [GREEN](https://github.com/thomas-schaller/terre-vive/actions/runs/53184744568) avec 10 tests domaine, 14 tests application et compilation complète sans avertissement. La recette graphique reste à faire sous Ubuntu.

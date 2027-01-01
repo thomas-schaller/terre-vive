@@ -12,7 +12,7 @@ public partial class PrototypeView : Node2D
     private CanvasModulate daylight = null!;
     private readonly Texture2D[,] sprites = new Texture2D[4, PrototypeSprite.FrameCount];
     private readonly Texture2D[] terrainTiles = new Texture2D[4];
-    private bool spaceWasDown, f3WasDown, mapWasDown, inventoryWasDown, escapeWasDown;
+    private bool spaceWasDown, f3WasDown, escapeWasDown;
     private readonly Stopwatch frameTimer = new();
     private ImageTexture diagnosticTexture = null!;
     private TextureRect diagnosticView = null!;
@@ -79,6 +79,23 @@ public partial class PrototypeView : Node2D
         return pressed;
     }
 
+    // Handle logical keys before GUI controls can consume the event.
+    // Unicode also covers layouts where the physical key differs from QWERTY.
+    public override void _Input(InputEvent inputEvent)
+    {
+        if (inputEvent is not InputEventKey key || !key.Pressed || key.Echo ||
+            key.CtrlPressed || key.AltPressed || key.MetaPressed) return;
+
+        if (key.Keycode == Key.M || key.Unicode == 'm' || key.Unicode == 'M')
+            session.ToggleScreen(PrototypeScreen.Map);
+        else if (key.Keycode == Key.I || key.Unicode == 'i' || key.Unicode == 'I')
+            session.ToggleScreen(PrototypeScreen.Inventory);
+        else return;
+
+        // Prevent the GUI from handling the same shortcut again.
+        GetViewport().SetInputAsHandled();
+    }
+
     public override void _Process(double delta)
     {
         bool screenWasOpen = displayedScreen != PrototypeScreen.None || session.Screen != PrototypeScreen.None;
@@ -90,8 +107,6 @@ public partial class PrototypeView : Node2D
         if (Press(Key.Space, ref spaceWasDown) && session.Screen == PrototypeScreen.None)
             session.IsPaused = !session.IsPaused;
         if (Press(Key.F3, ref f3WasDown)) diagnosticView.Visible = !diagnosticView.Visible;
-        if (Press(Key.M, ref mapWasDown)) session.ToggleScreen(PrototypeScreen.Map);
-        if (Press(Key.I, ref inventoryWasDown)) session.ToggleScreen(PrototypeScreen.Inventory);
 
         Direction? direction = Input.IsPhysicalKeyPressed(Key.Up) ? Direction.North :
             Input.IsPhysicalKeyPressed(Key.Down) ? Direction.South :
@@ -126,8 +141,9 @@ public partial class PrototypeView : Node2D
         hud = new Panel { Size = new(PrototypeUi.HudWidth, PrototypeUi.HudHeight) };
         layer.AddChild(hud);
         AddLabel(hud, "Jauges fictives", 12, 4);
-        AddGauge(hud, "Santé", 28);
-        AddGauge(hud, "Endurance", 50);
+        hud.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color("#171f1d") });
+        AddGauge(hud, "Santé", 28, new Color("#71b268"));
+        AddGauge(hud, "Endurance", 50, new Color("#cfb75c"));
         AddButton(hud, "M • Carte", 12, 78, 150, () => session.ToggleScreen(PrototypeScreen.Map));
         AddButton(hud, "I • Inventaire", 172, 78, 176, () => session.ToggleScreen(PrototypeScreen.Inventory));
 
@@ -180,11 +196,24 @@ public partial class PrototypeView : Node2D
         return label;
     }
 
-    private static void AddGauge(Control parent, string title, int y)
+    private static void AddGauge(Control parent, string title, int y, Color fillColor)
     {
         AddLabel(parent, title, 12, y - 4);
-        parent.AddChild(new ProgressBar { Position = new(144, y + 2), Size = new(200, 14),
-            Value = 100, ShowPercentage = false, MouseFilter = Control.MouseFilterEnum.Ignore });
+        var gauge = new ProgressBar
+        {
+            Position = new(144, y + 2),
+            CustomMinimumSize = new(200, 14),
+            ShowPercentage = false,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            MinValue = 0,
+            MaxValue = 100
+        };
+        // Do not rely on the current Godot default theme's progress textures.
+        gauge.AddThemeStyleboxOverride("background", new StyleBoxFlat { BgColor = new Color("#35443d") });
+        gauge.AddThemeStyleboxOverride("fill", new StyleBoxFlat { BgColor = fillColor });
+        parent.AddChild(gauge);
+        gauge.Size = new(200, 14);
+        gauge.Value = 100;
     }
 
     private static void AddButton(Control parent, string title, int x, int y, int width, Action action)

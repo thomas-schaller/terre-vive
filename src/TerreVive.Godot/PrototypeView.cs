@@ -81,10 +81,10 @@ public partial class PrototypeView : Node2D
 
     public override void _Process(double delta)
     {
-        bool screenWasOpen = session.Screen != PrototypeScreen.None;
+        bool screenWasOpen = displayedScreen != PrototypeScreen.None || session.Screen != PrototypeScreen.None;
         if (Press(Key.Escape, ref escapeWasDown))
         {
-            if (screenWasOpen) session.CloseScreen();
+            if (session.Screen != PrototypeScreen.None) session.CloseScreen();
             else { GetTree().Quit(); return; }
         }
         if (Press(Key.Space, ref spaceWasDown) && session.Screen == PrototypeScreen.None)

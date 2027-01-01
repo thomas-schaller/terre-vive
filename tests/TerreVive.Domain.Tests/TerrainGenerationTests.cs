@@ -51,6 +51,31 @@ public class TerrainGenerationTests
         Assert.False(world.Contains(new(0, 0, 1)));
     }
 
+    [Theory]
+    [InlineData(TerrainType.Rock)]
+    [InlineData(TerrainType.Water)]
+    public void BlockingTerrainPreventsLeavingStartingClearing(TerrainType terrain)
+    {
+        var settings = terrain == TerrainType.Rock
+            ? new TerrainGenerationSettings(0, 0, 1, 0, 0)
+            : new TerrainGenerationSettings(0, 0, 0, 1, 0);
+        var world = new World(new GridPosition(0, 0, 0), 42, 4, 3, settings);
+        Assert.True(world.TryMove(Direction.East));
+        Assert.True(world.TryMove(Direction.East));
+        Assert.False(world.TryMove(Direction.East));
+        Assert.True(world.TryGetTerrain(new(3, 0, 0), out var type));
+        Assert.Equal(terrain, type);
+        Assert.Equal(new GridPosition(2, 0, 0), world.Position);
+    }
+
+    [Fact]
+    public void PathfinderBudgetAllowsExactlyOneExpansion()
+    {
+        var world = new World(3, 3, new(0, 0, 0));
+        Assert.Equal(new[] { Direction.East }, Pathfinder.Find(world, World.PlayerId, new(1, 0, 0), 1));
+        Assert.Null(Pathfinder.Find(world, World.PlayerId, new(2, 0, 0), 1));
+    }
+
     [Fact]
     public void NpcMovementGeneratesNewCellsWithoutPlayerMovement()
     {

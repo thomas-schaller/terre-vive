@@ -29,7 +29,8 @@ public partial class PrototypeView : Node2D
 
         var layer = new CanvasLayer { Layer = 10 };
         AddChild(layer);
-        diagnosticTexture = ImageTexture.CreateFromImage(CreateDiagnosticImage(default));
+        using var initialImage = CreateDiagnosticImage(default);
+        diagnosticTexture = ImageTexture.CreateFromImage(initialImage);
         diagnosticView = new TextureRect
         {
             Texture = diagnosticTexture,
@@ -70,7 +71,8 @@ public partial class PrototypeView : Node2D
         {
             var sample = session.Measurements.TakeSample(elapsed);
             frameTimer.Restart();
-            diagnosticTexture.Update(CreateDiagnosticImage(sample));
+            using var image = CreateDiagnosticImage(sample);
+            diagnosticTexture.Update(image);
         }
         QueueRedraw();
     }

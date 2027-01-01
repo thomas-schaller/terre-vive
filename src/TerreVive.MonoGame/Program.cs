@@ -18,6 +18,8 @@ public sealed class PrototypeGame : Game
     private const int Cell = PrototypeTerrain.Size;
     private readonly GraphicsDeviceManager graphics;
     private readonly PrototypeSession session = PrototypeSession.FromEnvironment();
+    private readonly BenchmarkSettings? benchmarkSettings = BenchmarkSettings.FromEnvironment();
+    private BenchmarkRecorder? benchmark;
     private readonly Stopwatch frameTimer = new();
     private SpriteBatch batch = null!;
     private readonly Texture2D[,] sprites = new Texture2D[4, PrototypeSprite.FrameCount];
@@ -31,7 +33,7 @@ public sealed class PrototypeGame : Game
     public PrototypeGame()
     {
         graphics = new(this) { PreferredBackBufferWidth = 960, PreferredBackBufferHeight = 640,
-            SynchronizeWithVerticalRetrace = true };
+            SynchronizeWithVerticalRetrace = benchmarkSettings?.Vsync ?? true };
         IsFixedTimeStep = false;
         IsMouseVisible = true;
         Window.Title = "Terre Vive - MonoGame";
@@ -65,6 +67,9 @@ public sealed class PrototypeGame : Game
         hudTexture = Texture(PrototypeUi.HudWidth, PrototypeUi.HudHeight, PrototypeUi.RenderHud());
         panelTexture = new(GraphicsDevice, PrototypeUi.PanelWidth, PrototypeUi.PanelHeight);
         frameTimer.Start();
+        if (benchmarkSettings is not null)
+            benchmark = new BenchmarkRecorder(benchmarkSettings, "monogame",
+                typeof(Game).Assembly.GetName().Version?.ToString() ?? "unknown", session);
     }
 
     private Point HudPosition => new(12, Math.Max(0, GraphicsDevice.Viewport.Height - PrototypeUi.HudHeight - 12));
@@ -73,6 +78,12 @@ public sealed class PrototypeGame : Game
 
     protected override void Update(GameTime time)
     {
+        if (benchmark is not null)
+        {
+            session.Advance(time.ElapsedGameTime.TotalSeconds, null);
+            base.Update(time);
+            return;
+        }
         var keys = Keyboard.GetState();
         bool Pressed(Keys key) => keys.IsKeyDown(key) && !previousKeys.IsKeyDown(key);
         bool screenWasOpen = session.Screen != PrototypeScreen.None;
@@ -170,12 +181,15 @@ public sealed class PrototypeGame : Game
             batch.Draw(panelTexture, PanelPosition.ToVector2(), Color.White);
         batch.End();
         base.Draw(time);
+        if (benchmark?.ObserveFrame(GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height) == true)
+            Exit();
     }
 
     protected override void Dispose(bool disposing)
     {
         if (disposing)
         {
+            benchmark?.Dispose();
             diagnosticTexture?.Dispose();
             hudTexture?.Dispose();
             panelTexture?.Dispose();

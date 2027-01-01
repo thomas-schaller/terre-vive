@@ -8,6 +8,7 @@ namespace TerreVive.Godot;
 public partial class PrototypeView : Node2D
 {
     private readonly PrototypeSession session = PrototypeSession.FromEnvironment();
+    private BenchmarkRecorder? benchmark;
     private Camera2D camera = null!;
     private CanvasModulate daylight = null!;
     private readonly Texture2D[,] sprites = new Texture2D[4, PrototypeSprite.FrameCount];
@@ -57,7 +58,17 @@ public partial class PrototypeView : Node2D
         BuildUi(uiLayer);
         UpdateUi();
         frameTimer.Start();
+        var settings = BenchmarkSettings.FromEnvironment();
+        if (settings is not null)
+        {
+            DisplayServer.WindowSetVsyncMode(settings.Vsync
+                ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
+            benchmark = new BenchmarkRecorder(settings, "godot",
+                Engine.GetVersionInfo()["string"].AsString(), session);
+        }
     }
+
+    public override void _ExitTree() => benchmark?.Dispose();
 
     private static ImageTexture Texture(int width, int height, byte[] bytes)
     {
@@ -83,7 +94,7 @@ public partial class PrototypeView : Node2D
     // Unicode also covers layouts where the physical key differs from QWERTY.
     public override void _Input(InputEvent inputEvent)
     {
-        if (inputEvent is not InputEventKey key || !key.Pressed || key.Echo ||
+        if (benchmark is not null || inputEvent is not InputEventKey key || !key.Pressed || key.Echo ||
             key.CtrlPressed || key.AltPressed || key.MetaPressed) return;
 
         if (key.Keycode == Key.M || key.Unicode == 'm' || key.Unicode == 'M')
@@ -98,23 +109,30 @@ public partial class PrototypeView : Node2D
 
     public override void _Process(double delta)
     {
-        bool screenWasOpen = displayedScreen != PrototypeScreen.None || session.Screen != PrototypeScreen.None;
-        if (Press(Key.Escape, ref escapeWasDown))
+        if (benchmark is not null)
         {
-            if (session.Screen != PrototypeScreen.None) session.CloseScreen();
-            else { GetTree().Quit(); return; }
+            session.Advance(delta, null);
         }
-        if (Press(Key.Space, ref spaceWasDown) && session.Screen == PrototypeScreen.None)
-            session.IsPaused = !session.IsPaused;
-        if (Press(Key.F3, ref f3WasDown)) diagnosticView.Visible = !diagnosticView.Visible;
+        else
+        {
+            bool screenWasOpen = displayedScreen != PrototypeScreen.None || session.Screen != PrototypeScreen.None;
+            if (Press(Key.Escape, ref escapeWasDown))
+        {
+                if (session.Screen != PrototypeScreen.None) session.CloseScreen();
+                else { GetTree().Quit(); return; }
+        }
+            if (Press(Key.Space, ref spaceWasDown) && session.Screen == PrototypeScreen.None)
+                session.IsPaused = !session.IsPaused;
+            if (Press(Key.F3, ref f3WasDown)) diagnosticView.Visible = !diagnosticView.Visible;
 
-        Direction? direction = Input.IsPhysicalKeyPressed(Key.Up) ? Direction.North :
-            Input.IsPhysicalKeyPressed(Key.Down) ? Direction.South :
-            Input.IsPhysicalKeyPressed(Key.Left) ? Direction.West :
-            Input.IsPhysicalKeyPressed(Key.Right) ? Direction.East : null;
+            Direction? direction = Input.IsPhysicalKeyPressed(Key.Up) ? Direction.North :
+                Input.IsPhysicalKeyPressed(Key.Down) ? Direction.South :
+                Input.IsPhysicalKeyPressed(Key.Left) ? Direction.West :
+                Input.IsPhysicalKeyPressed(Key.Right) ? Direction.East : null;
 
-        // A closing frame is not counted as active time.
-        if (!screenWasOpen) session.Advance(delta, direction);
+            // A closing frame is not counted as active time.
+            if (!screenWasOpen) session.Advance(delta, direction);
+        }
         camera.Position = Center(World.PlayerId);
         var ambient = Daylight.Ambient(session.VirtualSecondsOfDay);
         daylight.Color = new Color(ambient.Red / 255f, ambient.Green / 255f, ambient.Blue / 255f);
@@ -130,6 +148,11 @@ public partial class PrototypeView : Node2D
             diagnosticTexture.Update(image);
         }
         QueueRedraw();
+        if (benchmark is not null)
+        {
+            var viewport = GetViewportRect().Size;
+            if (benchmark.ObserveFrame((int)viewport.X, (int)viewport.Y)) GetTree().Quit();
+        }
     }
 
     private Image CreateDiagnosticImage(DiagnosticSample sample) =>
@@ -144,8 +167,8 @@ public partial class PrototypeView : Node2D
         hud.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color("#171f1d") });
         AddGauge(hud, "Santé", 28, new Color("#71b268"));
         AddGauge(hud, "Endurance", 50, new Color("#cfb75c"));
-        AddButton(hud, "M • Carte", 12, 78, 150, () => session.ToggleScreen(PrototypeScreen.Map));
-        AddButton(hud, "I • Inventaire", 172, 78, 176, () => session.ToggleScreen(PrototypeScreen.Inventory));
+        AddButton(hud, "M • Carte", 12, 78, 150, () => { if (benchmark is null) session.ToggleScreen(PrototypeScreen.Map); });
+        AddButton(hud, "I • Inventaire", 172, 78, 176, () => { if (benchmark is null) session.ToggleScreen(PrototypeScreen.Inventory); });
 
         mapPanel = CreatePanel(layer, "Carte locale");
         mapView = new TextureRect

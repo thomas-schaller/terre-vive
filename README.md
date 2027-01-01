@@ -1,6 +1,6 @@
 # Terre Vive
 
-Action-RPG médiéval fantastique en 2D sous Godot. Le monde évolue indépendamment du joueur, qui peut néanmoins modifier durablement son histoire.
+Action-RPG médiéval fantastique en 2D. Le choix définitif du moteur graphique reste ouvert. Le monde évolue indépendamment du joueur, qui peut néanmoins modifier durablement son histoire.
 
 ## Documentation
 
@@ -22,11 +22,14 @@ Action-RPG médiéval fantastique en 2D sous Godot. Le monde évolue indépendam
 
 ## État du projet
 
-Phase de conception. Aucun prototype Godot ni système de jeu implémenté.
+Phase de conception et d'expérimentation technique sur la branche implementation.
 Les documents distinguent les exigences exprimées, les propositions et les questions ouvertes.
 
 ## Prototype comparatif
-Voir [initialisation technique](docs/architecture/initialisation-prototype.md). Sur la branche implementation, utiliser .NET 10 SDK et `dotnet build TerreVive.slnx`, puis `dotnet test TerreVive.slnx`. Les projets sont initialisés sans gameplay ; compilation à vérifier.
+Voir [initialisation technique](docs/architecture/initialisation-prototype.md). Sur la branche implementation, utiliser .NET 10 SDK et `dotnet build TerreVive.slnx`, puis `dotnet test TerreVive.slnx`. Les deux adaptateurs partagent le cœur C# expérimental.
 
 ## Premier prototype P1
-Voir [les instructions de lancement](docs/architecture/prototype-p1.md). Deux adaptateurs et tests métier présents ; compilation et exécution à vérifier.
+Voir [les instructions de lancement](docs/architecture/prototype-p1.md). Les deux adaptateurs ont été lancés avec succès par le propriétaire sur Ubuntu.
+
+## Prototype P3 — simulation autonome
+Voir [les instructions et le protocole de comparaison](docs/architecture/prototype-p3.md). Horloge, ordonnanceur, PNJ, occupation exclusive, A* et diagnostics communs.

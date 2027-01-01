@@ -117,10 +117,10 @@ public partial class PrototypeView : Node2D
         {
             bool screenWasOpen = displayedScreen != PrototypeScreen.None || session.Screen != PrototypeScreen.None;
             if (Press(Key.Escape, ref escapeWasDown))
-        {
+            {
                 if (session.Screen != PrototypeScreen.None) session.CloseScreen();
                 else { GetTree().Quit(); return; }
-        }
+            }
             if (Press(Key.Space, ref spaceWasDown) && session.Screen == PrototypeScreen.None)
                 session.IsPaused = !session.IsPaused;
             if (Press(Key.F3, ref f3WasDown)) diagnosticView.Visible = !diagnosticView.Visible;

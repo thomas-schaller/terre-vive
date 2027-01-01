@@ -7,4 +7,5 @@
   <Project Path="tests/TerreVive.Domain.Tests/TerreVive.Domain.Tests.csproj" />
   <Project Path="tests/TerreVive.Application.Tests/TerreVive.Application.Tests.csproj" />
   <Project Path="tests/TerreVive.Infrastructure.Tests/TerreVive.Infrastructure.Tests.csproj" />
+  <Project Path="src/TerreVive.Benchmark/TerreVive.Benchmark.csproj" />
 </Solution>

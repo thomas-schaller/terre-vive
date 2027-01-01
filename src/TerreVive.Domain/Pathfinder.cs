@@ -4,8 +4,9 @@ public static class Pathfinder
 {
     private static readonly Direction[] Directions = Enum.GetValues<Direction>();
 
-    public static Direction[]? Find(World world, int id, GridPosition goal)
+    public static Direction[]? Find(World world, int id, GridPosition goal, int maxExpanded = int.MaxValue)
     {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxExpanded);
         var start = world.Characters[id];
         if (start == goal) return [];
         if (!world.IsFree(goal)) return null;
@@ -16,6 +17,7 @@ public static class Pathfinder
         var order = 0;
         frontier.Enqueue((start, 0), (Distance(start, goal), order++));
 
+        int expanded = 0;
         while (frontier.TryDequeue(out var current, out _))
         {
             if (costs[current.Position] != current.Cost) continue;
@@ -33,6 +35,7 @@ public static class Pathfinder
                 return path.ToArray();
             }
 
+            if (++expanded >= maxExpanded) return null;
             foreach (var direction in Directions)
             {
                 var next = current.Position.Step(direction);

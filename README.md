@@ -36,3 +36,6 @@ Voir [les instructions et le protocole de comparaison](docs/architecture/prototy
 
 ## Prototype P4/P5 — génération et fonctionnalités graphiques
 Voir [P4 — génération du monde](docs/architecture/prototype-p4.md) et [P5 — comparaison graphique](docs/architecture/prototype-p5.md). Carte extensible, textures et animations, éclairage, carte locale et inventaire fictif ; le choix du moteur reste ouvert.
+
+## Prototype P6 — benchmark comparatif
+Voir [P6 — protocole, mesures et rapport](docs/architecture/prototype-p6.md). Lancer `bash scripts/benchmark.sh` sur Ubuntu ; les résultats restent dans `benchmark-results/`. Le choix final du moteur reste ouvert.

@@ -44,4 +44,18 @@ public class GameplayIntegrationTests
         npc.ThreatId = null;
         Assert.Equal(NpcIntent.Explore,session.Gameplay.IntentFor(1));
     }
+
+    [Fact]
+    public void TurningInPlaceDoesNotMoveOrSpendStamina()
+    {
+        var session=new PrototypeSession();
+        var before=session.World.Position;
+        Assert.True(session.TryOrient(Facing.NorthEast));
+        session.Advance(0.5,null);
+        Assert.Equal(before,session.World.Position);
+        Assert.Equal(Facing.NorthEast,session.Gameplay.Actor(0).Facing);
+        Assert.Equal(100,session.Gameplay.Actor(0).Stamina);
+        Assert.True(session.TryAttack());
+        Assert.Equal(new GridPosition(before.X+1,before.Y-1,before.Z),session.Gameplay.ActionTarget(0));
+    }
 }

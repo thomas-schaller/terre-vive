@@ -231,4 +231,57 @@ public class GameplayTests
         actor.Damage(75);
         Assert.Equal(NpcIntent.Flee,rules.IntentFor(1));
     }
+
+    [Theory]
+    [InlineData(Facing.North, 2, 1)]
+    [InlineData(Facing.East, 3, 2)]
+    [InlineData(Facing.South, 2, 3)]
+    [InlineData(Facing.West, 1, 2)]
+    [InlineData(Facing.NorthEast, 3, 1)]
+    public void AttackAndShieldUseFacing(Facing facing,int x,int y)
+    {
+        var world=new World(5,5,new(2,2,0));
+        Assert.True(world.TryAddNpc(1,new(x,y,0)));
+        var game=new Gameplay(world);
+        var bag=game.Actor(0).Inventory;
+        bag.TryAdd(ItemKind.Shield); bag.TryEquip(ItemKind.Shield);
+        Assert.True(game.SetGuard(0,true));
+        Assert.True(game.TryOrient(0,facing));
+        Assert.False(game.CanMove(0));
+        Assert.Equal(new GridPosition(x,y,0),game.FrontOf(0));
+        Assert.True(game.TryOrient(1,FacingExtensions.FromOffset(2-x,2-y)));
+        Assert.True(game.TryAttack(1,0));
+        game.Tick(6);
+        Assert.Equal(100,game.Actor(0).Health);
+        Assert.Equal(99,bag.ShieldIntegrity);
+    }
+
+    [Fact]
+    public void AttackCannotTargetSideAndShieldDoesNotProtectFromBehind()
+    {
+        var world=new World(5,5,new(2,2,0));
+        world.TryAddNpc(1,new(2,1,0));
+        var game=new Gameplay(world);
+        Assert.False(game.TryAttack(0,new(2,1,0),0));
+        var bag=game.Actor(0).Inventory;
+        bag.TryAdd(ItemKind.Shield); bag.TryEquip(ItemKind.Shield);
+        Assert.True(game.SetGuard(0,true));
+        Assert.True(game.TryAttack(1,0));
+        game.Tick(6);
+        Assert.Equal(90,game.Actor(0).Health);
+        Assert.Equal(100,bag.ShieldIntegrity);
+    }
+
+    [Fact]
+    public void OrientationSurvivesSavingAndCannotChangeDuringAttack()
+    {
+        var world=new World(5,5,new(2,2,0));
+        var game=new Gameplay(world);
+        Assert.True(game.TryOrient(0,Facing.NorthWest));
+        Assert.True(game.TryAttack(0,0));
+        Assert.False(game.TryOrient(0,Facing.East));
+        var restored=Gameplay.Restore(world,game.Capture());
+        Assert.Equal(Facing.NorthWest,restored.Actor(0).Facing);
+        Assert.Equal(new GridPosition(1,1,0),restored.ActionTarget(0));
+    }
 }

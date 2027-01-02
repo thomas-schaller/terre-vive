@@ -13,6 +13,7 @@ public sealed class JsonSaveStore(string directory) : ISaveStore
         if (slot is not ("quick" or "1" or "2" or "3" or "auto")) throw new ArgumentException("Invalid save slot",nameof(slot));
         return Path.Combine(directory,slot+".json");
     }
+    public bool Exists(string slot) => File.Exists(PathFor(slot));
     public void Save(string slot,SessionSnapshot snapshot)
     {
         var target=PathFor(slot);

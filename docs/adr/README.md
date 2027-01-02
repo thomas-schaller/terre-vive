@@ -15,7 +15,10 @@
 ## Accepté le 2 janvier 2027
 - [ADR-0008 — C# et MonoGame](0008-csharp-monogame.md)
 
+## Choix expérimental P12
+- [ADR-0009 — Snapshot versionné et état aléatoire explicite](0009-sauvegarde-snapshot.md)
+
 ## À décider
-Sauvegarde, simulation distante, architecture IA.
+Stabilisation/migrations de sauvegarde, simulation distante, architecture IA.
 
 Format : numéro, titre, date, statut, contexte, décision, conséquences et critères de réévaluation.

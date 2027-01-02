@@ -57,4 +57,43 @@ public class CommunityTests
         Assert.Single(system.Factions);
         Assert.Equal(2,system.Active.Count());
     }
+    [Fact]
+    public void TerrainRandomStateContinuesAfterWorldRestore()
+    {
+        var world=new World(new GridPosition(0,0,0),42,4,2,new TerrainGenerationSettings(1,0,0,0,0));
+        for(int i=0;i<8;i++) Assert.True(world.TryMove(Direction.West));
+        var restored=World.Restore(world.Capture());
+        for(int i=0;i<12;i++)
+        {
+            Assert.True(world.TryMove(Direction.North));
+            Assert.True(restored.TryMove(Direction.North));
+        }
+        Assert.Equal(world.Capture().Terrain!.Cells,restored.Capture().Terrain!.Cells);
+        Assert.Equal(world.Capture().Terrain!.RandomState,restored.Capture().Terrain!.RandomState);
+        var terrain=new TerrainMap(91);
+        for(int i=0;i<10;i++) terrain.Ensure(new(i,0,0));
+        var other=TerrainMap.Restore(terrain.Capture());
+        for(int i=0;i<100;i++) Assert.Equal(terrain.Ensure(new(i,1,0)),other.Ensure(new(i,1,0)));
+    }
+
+    [Fact]
+    public void PendingAttackAndEquippedIntegritySurviveSnapshot()
+    {
+        var world=new World(5,5,new(2,2,0));
+        world.TryAddNpc(1,new(3,2,0));
+        var game=new Gameplay(world);
+        var bag=game.Actor(0).Inventory;
+        bag.TryAdd(ItemKind.Sword); bag.TryEquip(ItemKind.Sword); bag.WearMain();
+        Assert.True(game.TryAttack(0,new(3,2,0),10));
+        game.Tick(15);
+        var restoredWorld=World.Restore(world.Capture());
+        var restored=Gameplay.Restore(restoredWorld,game.Capture());
+        Assert.False(restored.CanMove(0));
+        Assert.Equal(99,restored.Actor(0).Inventory.MainIntegrity);
+        restored.Tick(16);
+        Assert.Equal(80,restored.Actor(1).Health);
+        restored.Tick(22);
+        Assert.Equal(80,restored.Actor(1).Health);
+        Assert.True(restored.CanMove(0));
+    }
 }

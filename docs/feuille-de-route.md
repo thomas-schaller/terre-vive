@@ -219,4 +219,4 @@ L'étude comparative P0–P6 est terminée. C# et MonoGame sont validés le 2 ja
 
 ## Jalons fonctionnels après P6
 
-P7–P11 validés pour implémentation : [première tranche jouable et recette](architecture/prototype-p7-p11.md). P12 sauvegarde et P13 communautés restent à réaliser. Le document de tranche distingue les règles expérimentales et fonctionnalités à compléter.
+P7–P11 validés pour implémentation : [première tranche jouable et recette](architecture/prototype-p7-p11.md). P12 et P13 : [première implémentation expérimentale de sauvegarde et communautés](architecture/prototype-p12-p13.md). Le document de tranche distingue les règles expérimentales et fonctionnalités à compléter.

@@ -43,4 +43,4 @@ Voir [résultats P6](docs/architecture/resultats-p6/README.md) et [benchmark act
 
 ## Tranche jouable P7–P11
 
-Voir [fonctionnalités, commandes et recette](docs/architecture/prototype-p7-p11.md). Les paramètres chiffrés sont provisoires. Les jalons P12 (sauvegarde) et P13 (communautés) restent à réaliser.
+Voir [fonctionnalités, commandes et recette](docs/architecture/prototype-p7-p11.md). Les paramètres chiffrés sont provisoires. P12 (sauvegarde) et P13 (premières communautés) sont disponibles : [commandes et recette](docs/architecture/prototype-p12-p13.md). Cases affichées en 64 × 64 px.

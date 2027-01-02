@@ -81,6 +81,7 @@ public sealed class PrototypeGame : Game
         if (benchmarkSettings is not null)
             benchmark = new BenchmarkRecorder(benchmarkSettings, "monogame",
                 typeof(Game).Assembly.GetName().Version?.ToString() ?? "unknown", session);
+        else if (!saves.Exists("auto")) Save("auto",quiet:true);
     }
 
     private Point HudPosition => new(12, Math.Max(0, GraphicsDevice.Viewport.Height - PrototypeUi.HudHeight - 12));

@@ -61,4 +61,18 @@ public class PersistenceTests
         });
         Assert.Equal(12,session.Communities.Active.SelectMany(c=>c.Members).Distinct().Count());
     }
+    [Fact]
+    public void AutonomousMemberDeliversPhysicalWoodToItsCommunity()
+    {
+        var session = new PrototypeSession(12,seed:55);
+        var candidate = session.Communities.Active.SelectMany(c=>c.Members.Select(id=>(Community:c,Id:id)))
+            .First(pair=>Enum.GetValues<Direction>().Any(direction=>
+                Pathfinder.Find(session.World,pair.Id,pair.Community.Building.Step(direction),512) is { Length: < 12 }));
+        var bag=session.Gameplay.Actor(candidate.Id).Inventory;
+        Assert.True(bag.TryAdd(ItemKind.Wood,3));
+        Assert.Equal(NpcIntent.Deliver,session.NpcIntentFor(candidate.Id));
+        for(int i=0;i<1800 && bag.Count(ItemKind.Wood)==3;i++) session.Tick(null);
+        Assert.True(candidate.Community.Stock(ItemKind.Wood)>0);
+        Assert.True(bag.Count(ItemKind.Wood)<3);
+    }
 }

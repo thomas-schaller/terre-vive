@@ -13,6 +13,7 @@ public sealed record SessionSnapshot(int Version,int NpcCount,int MovementPeriod
 
 public interface ISaveStore
 {
+    bool Exists(string slot);
     void Save(string slot,SessionSnapshot snapshot);
     SessionSnapshot Load(string slot);
 }

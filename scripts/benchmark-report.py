@@ -27,7 +27,7 @@ def report(directory):
                  data["width"], data["height"])
         groups[group].append(data)
 
-    lines = ["# Terre Vive — résultats P6", "",
+    lines = ["# Terre Vive — résultats du benchmark", "",
              "Médianes des indicateurs par exécution (pas de fusion des distributions).",
              "CPU : 100 % représente un cœur logique. RSS : mémoire résidente échantillonnée.",
              "Le mode headless exécute un nombre fixe de ticks sans limiter le débit ; ses TPS ne sont pas directement comparables aux TPS en jeu.",
@@ -68,7 +68,7 @@ def report(directory):
     if failures.exists():
         lines.extend(["", "## Échecs", "", "```", failures.read_text().strip(), "```"])
     lines.extend(["", "Les fichiers JSON et journaux bruts, ainsi que machine.txt, sont conservés à côté de ce rapport.",
-                  "Un échec de mesure n'est pas assimilé à zéro FPS. Aucun moteur n'est sélectionné automatiquement."])
+                  "Un échec de mesure n'est pas assimilé à zéro FPS."])
     (directory / "rapport.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     if not groups:
         return 1

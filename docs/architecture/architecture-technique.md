@@ -1,10 +1,10 @@
 # Architecture technique
 
 ## Contraintes exprimées
-Godot, 2D, monde autonome et transformable.
+C# et MonoGame, 2D, monde autonome et transformable.
 
 ## Architecture hexagonale (validée)
-Domaine et cas d'utilisation indépendants des adaptateurs Godot, persistance et futur réseau. Ports entrants pour commandes/requêtes, ports sortants pour besoins techniques ; dépendances vers le cœur. Solo avec adaptateurs locaux ; serveur autoritaire envisagé pour le multijoueur, non décidé. Ne pas implémenter le réseau prématurément.
+Domaine et cas d'utilisation indépendants des adaptateurs graphiques, persistance et futur réseau. Ports entrants pour commandes/requêtes, ports sortants pour besoins techniques ; dépendances vers le cœur. Solo avec adaptateurs locaux ; serveur autoritaire envisagé pour le multijoueur, non décidé. Ne pas implémenter le réseau prématurément.
 
 ## Contraintes spatiales validées
 Cellule de taille équivalente à un personnage, déplacement de case en case, une seule entité par case. Première version sans relief, grille 3D conservée. Génération probabiliste selon les cases adjacentes visibles et hauteur/profondeur.
@@ -32,14 +32,14 @@ Lors de la disparition effective de la communauté (pas à la seule perte du der
 
 ## Modalités proposées (non validées)
 Validation atomique des déplacements et éventuelles réservations de destination ; modalités de synchronisation entre interpolation et position logique. Politique de génération paramétrable derrière un port, avec graine et contexte de voisinage. Tester occupation exclusive, absence de relief en V1, persistance du terrain et distributions conditionnelles.
-Modèle de domaine indépendant des scènes ; application pour commandes et orchestration ; infrastructure pour sauvegarde/génération ; présentation Godot pour entrées, affichage et audio.
+Modèle de domaine indépendant des scènes ; application pour commandes et orchestration ; infrastructure pour sauvegarde/génération ; présentation MonoGame pour entrées, affichage et audio.
 Le modèle constitue la source de vérité ; les scènes et TileMapLayer projettent son état.
 Structure candidate : game/domain, game/application, game/infrastructure, game/presentation, game/assets, game/data, game/tests.
 Grille logique 3D, vue du dessus et génération verticale à la demande validées. Chunks creux (32×32 à expérimenter) et type de coordonnées indépendant du moteur proposés. Navigation entre niveaux par connexions explicites.
 Simulation par ticks avec RNG injectable, identifiants stables, ordre déterministe et événements significatifs. Sauvegardes versionnées : état, horloge, RNG et historique utile. Aucun rattrapage du temps réel à la reprise.
 Tests sans rendu : invariants, reproductibilité, scénarios avec/sans joueur, sauvegarde/reprise, cohérence local/distant.
 ## À décider
-Version Godot, GDScript ou C#, moteur de rendu, formats de données, framework de test et budget de performance.
+Formats de données et budget de performance. C#, MonoGame, xUnit et NSubstitute sont retenus pour le développement actif.
 Aucun code ni dépendance sélectionné à ce stade.
 
 ## Cycle de vie et rattachements — décisions validées le 14 décembre 2026
@@ -224,4 +224,4 @@ Mort à santé zéro, mêmes règles de mortalité joueur/PNJ, inventaire et éq
 La simulation repose sur des ticks à pas de temps fixe, indépendants de la fréquence de rendu. Les systèmes peuvent être exécutés à des fréquences différentes, exprimées en ticks, selon leurs besoins de réactivité et leur coût. Ces décisions sont indépendantes du langage et du moteur graphique. Le rapport temporel déjà validé (1 minute réelle = 1 heure virtuelle), les pauses et l'absence d'évolution hors session restent inchangés. Cadence de base validée : 60 ticks par seconde réelle, soit une seconde virtuelle par tick. Compteur entier 64 bits, périodes configurables par système, rendu indépendant avec interpolation graphique, ordonnanceur central et ordre d'exécution déterminé. Combiner traitements périodiques et événementiels ; répartir les traitements coûteux sur plusieurs ticks sans compromettre les invariants métier. Sauvegarder le compteur de ticks, arrêter les ticks pendant les pauses, permettre l'exécution sans moteur graphique et l'avancement manuel des ticks dans les tests. Exécution monothread initiale ; parallélisation ultérieure selon les mesures de performance. Les périodes individuelles initialement proposées (en ticks) sont : déplacements, combat, projectiles 1 ; endurance et perception 6 ; décisions PNJ 30 ; fatigue, construction et production 60 ; croissance végétale 600 ; économie communautaire 1800 ; objectifs des factions 3600. Ces valeurs sont des paramètres initiaux ajustables, non des constantes métier. L'ordre concret des systèmes, la gestion du retard, les phases de traitement des événements et la persistance des travaux en cours restent à préciser. Les événements critiques doivent préserver les invariants sans attendre une prochaine échéance périodique. Aucun choix de moteur ou de langage n'est impliqué.
 
 ## Étude technologique ouverte
-Consulter [le comparatif des cinq solutions](comparatif-moteurs.md). Une expérimentation Godot .NET / MonoGame sur un domaine C# commun est envisagée ; le protocole et le périmètre restent proposés. Ne pas considérer C# ni un moteur comme définitivement retenus avant décision explicite et ADR. Aucun prototype n'est encore implémenté.
+L'étude comparative P0–P6 est terminée. C# et MonoGame sont validés le 2 janvier 2027 ; voir ADR-0008 et les rapports P6. Le prototype Godot reste disponible sur archive/godot-p6.

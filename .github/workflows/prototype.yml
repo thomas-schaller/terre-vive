@@ -24,13 +24,8 @@ jobs:
         run: |
           bash -n scripts/benchmark.sh
           python3 -m py_compile scripts/benchmark-report.py
-          out=$(mktemp -d)
-          for run in 1 2; do
-            TERRE_VIVE_NPCS=100 TERRE_VIVE_BENCHMARK_WARMUP=0 TERRE_VIVE_BENCHMARK_DURATION=1 \
-              TERRE_VIVE_BENCHMARK_OUTPUT="$out/headless-100-r$run.json" \
-              dotnet run --no-build --project src/TerreVive.Benchmark
-          done
-          python3 scripts/benchmark-report.py "$out"
+          out=$(mktemp -d)/results
+          RUN_GRAPHICS=0 COUNTS=100 REPEATS=2 WARMUP_SECONDS=0 DURATION_SECONDS=1 bash scripts/benchmark.sh "$out"
           python3 - "$out" <<'PY'
           import json, pathlib, sys
           root = pathlib.Path(sys.argv[1])

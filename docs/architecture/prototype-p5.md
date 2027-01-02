@@ -1,5 +1,7 @@
 # P5 — Comparaison des fonctionnalités graphiques
 
+> Document historique du prototype comparatif. Depuis l'[ADR-0008](../adr/0008-csharp-monogame.md), MonoGame est retenu ; pour reproduire les commandes Godot utiliser [archive/godot-p6](https://github.com/thomas-schaller/terre-vive/tree/archive/godot-p6).
+
 Prototype comparatif, non version de production. Les comportements de P3 et P4 restent actifs et communs aux deux moteurs.
 
 | Fonction | Godot .NET | MonoGame |

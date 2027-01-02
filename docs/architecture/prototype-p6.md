@@ -1,4 +1,6 @@
-# P6 — Benchmark comparatif et choix du moteur (en cours)
+# P6 — Benchmark comparatif et choix du moteur (terminé)
+
+> Document historique du prototype comparatif. Depuis l'[ADR-0008](../adr/0008-csharp-monogame.md), MonoGame est retenu ; pour reproduire les commandes Godot utiliser [archive/godot-p6](https://github.com/thomas-schaller/terre-vive/tree/archive/godot-p6).
 
 Le propriétaire a validé P5 après correction des jauges et raccourcis Godot. P3 maintenait environ 60 ticks/s avec 100 et 1 000 PNJ sur son poste Ubuntu. Il ne faut pas extrapoler cette observation à P6.
 
@@ -87,4 +89,4 @@ Une bibliothèque UI externe pourrait modifier le comparatif MonoGame, mais n'a 
 
 ## Décision
 
-Le choix définitif du moteur et le futur ADR restent ouverts jusqu'aux mesures et à l'avis du propriétaire. Ne pas supprimer d'adaptateur ni fusionner main dans le cadre de P6.
+Les [trois rapports transmis](resultats-p6/README.md) ont été analysés. Le propriétaire valide C# et MonoGame le 2 janvier 2027 ([ADR-0008](../adr/0008-csharp-monogame.md)). Le protocole actif est désormais le [benchmark de régression](benchmark-regression.md).

@@ -1,5 +1,7 @@
 # P4 — Génération procédurale du monde
 
+> Document historique du prototype comparatif. Depuis l'[ADR-0008](../adr/0008-csharp-monogame.md), MonoGame est retenu ; pour reproduire les commandes Godot utiliser [archive/godot-p6](https://github.com/thomas-schaller/terre-vive/tree/archive/godot-p6).
+
 Périmètre expérimental validé ; le moteur final reste ouvert. Ce prototype remplace la carte fixe de P3 par un monde horizontal extensible.
 
 ## Domaine commun

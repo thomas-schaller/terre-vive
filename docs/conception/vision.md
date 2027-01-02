@@ -1,7 +1,7 @@
 # Vision de Terre Vive
 
 ## Exigences exprimées
-- Action-aventure avec progression de type RPG, univers médiéval fantastique, 2D sous Godot.
+- Action-aventure avec progression de type RPG, univers médiéval fantastique, 2D ; initialement Godot, remplacé par MonoGame selon l'ADR-0008 validé le 2 janvier 2027.
 - Le monde évolue même sans intervention du joueur : communautés, conflits, migrations et paysage.
 - Les actions du joueur ont des répercussions suffisamment visibles avec le temps, sans que tout tourne autour de lui.
 - Les communautés peuvent prospérer, décliner, disparaître ou se transformer ; les brigands peuvent eux-mêmes constituer une communauté.

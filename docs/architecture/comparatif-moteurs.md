@@ -1,6 +1,8 @@
 # Étude comparative des moteurs et langages
 
-Statut : étude ouverte. Aucun moteur ni langage définitivement retenu.
+> Document historique du prototype comparatif. Depuis l'[ADR-0008](../adr/0008-csharp-monogame.md), MonoGame est retenu ; pour reproduire les commandes Godot utiliser [archive/godot-p6](https://github.com/thomas-schaller/terre-vive/tree/archive/godot-p6).
+
+Statut : étude terminée ; C# et MonoGame retenus après P6. Les propositions ci-dessous sont historiques.
 
 ## Contexte
 Terre Vive est un action-RPG 2D en vue de dessus, avec monde procédural autonome, grille logique 3D, architecture hexagonale, simulation à 60 ticks/s et fréquences de systèmes découplées. Le domaine ne dépend pas du rendu. Le développement code-first, les tests automatisés, Linux et la maintenabilité sont des critères importants.

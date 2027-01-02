@@ -12,7 +12,10 @@
 ## Décisions de simulation temporelle (formalisées le 1 janvier 2027)
 - [ADR-0007 — Temps de simulation et ordonnanceur](0007-temps-simulation.md)
 
+## Accepté le 2 janvier 2027
+- [ADR-0008 — C# et MonoGame](0008-csharp-monogame.md)
+
 ## À décider
-Langage et moteur définitifs, sauvegarde, simulation distante, architecture IA.
+Sauvegarde, simulation distante, architecture IA.
 
 Format : numéro, titre, date, statut, contexte, décision, conséquences et critères de réévaluation.

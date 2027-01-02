@@ -1,6 +1,6 @@
 # Terre Vive
 
-Action-RPG médiéval fantastique en 2D. Le choix définitif du moteur graphique reste ouvert. Le monde évolue indépendamment du joueur, qui peut néanmoins modifier durablement son histoire.
+Action-RPG médiéval fantastique en 2D. C# et MonoGame sont retenus ([ADR-0008](docs/adr/0008-csharp-monogame.md)). Le monde évolue indépendamment du joueur, qui peut néanmoins modifier durablement son histoire.
 
 ## Documentation
 
@@ -25,17 +25,18 @@ Action-RPG médiéval fantastique en 2D. Le choix définitif du moteur graphique
 Phase de conception et d'expérimentation technique sur la branche implementation.
 Les documents distinguent les exigences exprimées, les propositions et les questions ouvertes.
 
-## Prototype comparatif
-Voir [initialisation technique](docs/architecture/initialisation-prototype.md). Sur la branche implementation, utiliser .NET 10 SDK et `dotnet build TerreVive.slnx`, puis `dotnet test TerreVive.slnx`. Les deux adaptateurs partagent le cœur C# expérimental.
+## Développement actif
 
-## Premier prototype P1
-Voir [les instructions de lancement](docs/architecture/prototype-p1.md). Les deux adaptateurs ont été lancés avec succès par le propriétaire sur Ubuntu.
+.NET SDK 10 ; depuis la racine :
 
-## Prototype P3 — simulation autonome
-Voir [les instructions et le protocole de comparaison](docs/architecture/prototype-p3.md). Horloge, ordonnanceur, PNJ, occupation exclusive, A* et diagnostics communs.
+```bash
+dotnet build TerreVive.slnx
+dotnet test TerreVive.slnx
+dotnet run --project src/TerreVive.MonoGame
+```
 
-## Prototype P4/P5 — génération et fonctionnalités graphiques
-Voir [P4 — génération du monde](docs/architecture/prototype-p4.md) et [P5 — comparaison graphique](docs/architecture/prototype-p5.md). Carte extensible, textures et animations, éclairage, carte locale et inventaire fictif ; le choix du moteur reste ouvert.
+Les jalons [P1](docs/architecture/prototype-p1.md), [P3](docs/architecture/prototype-p3.md), [P4](docs/architecture/prototype-p4.md) et [P5](docs/architecture/prototype-p5.md) sont documentés. Le prototype comparatif P0–P6 est conservé dans [archive/godot-p6](https://github.com/thomas-schaller/terre-vive/tree/archive/godot-p6).
 
-## Prototype P6 — benchmark comparatif
-Voir [P6 — protocole, mesures et rapport](docs/architecture/prototype-p6.md). Lancer `bash scripts/benchmark.sh` sur Ubuntu ; les résultats restent dans `benchmark-results/`. Le choix final du moteur reste ouvert.
+## Benchmarks
+
+Voir [résultats P6](docs/architecture/resultats-p6/README.md) et [benchmark actif](docs/architecture/benchmark-regression.md). Lancer `bash scripts/benchmark.sh` sur Ubuntu ; les résultats restent dans `benchmark-results/`. Godot n'est plus nécessaire.

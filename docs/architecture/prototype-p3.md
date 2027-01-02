@@ -1,5 +1,7 @@
 # Prototype P3 — temps et simulation autonome
 
+> Document historique du prototype comparatif. Depuis l'[ADR-0008](../adr/0008-csharp-monogame.md), MonoGame est retenu ; pour reproduire les commandes Godot utiliser [archive/godot-p6](https://github.com/thomas-schaller/terre-vive/tree/archive/godot-p6).
+
 Extension expérimentale du prototype P1/P2 confirmée par le propriétaire. Ce document décrit l'état historique P3 ; les fonctionnalités suivantes sont détaillées dans [P4](prototype-p4.md) et [P5](prototype-p5.md). Le choix du moteur reste ouvert ; aucun choix définitif d'architecture IA n'est effectué.
 
 ## Comportements communs

@@ -19,6 +19,7 @@ jobs:
           dotnet-version: '10.0.x'
       - run: dotnet test tests/TerreVive.Domain.Tests
       - run: dotnet test tests/TerreVive.Application.Tests
+      - run: dotnet test tests/TerreVive.Infrastructure.Tests
       - run: dotnet build TerreVive.slnx
       - name: Benchmark smoke test (not performance measurement)
         run: |

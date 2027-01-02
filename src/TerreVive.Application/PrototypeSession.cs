@@ -16,6 +16,7 @@ public sealed class PrototypeSession
     private readonly Dictionary<int, Queue<Direction>> paths = new();
     private readonly Dictionary<int, (GridPosition From, long Tick, int Duration)> movements = new();
     private readonly Dictionary<int,long> nextMovement = new();
+    private readonly Dictionary<int,NpcIntent> previousIntents = new();
     private readonly int npcCount;
     private readonly int movementPeriod;
     private Direction? input;
@@ -187,11 +188,13 @@ public sealed class PrototypeSession
         {
             if (!World.Characters.TryGetValue(id,out var from)) continue;
             var intent = Gameplay.IntentFor(id);
+            if (previousIntents.TryGetValue(id,out var previous) && previous != intent) paths[id].Clear();
+            previousIntents[id] = intent;
             if (intent is NpcIntent.Sleep or NpcIntent.Rest || !Gameplay.CanMove(id)) { paths[id].Clear(); continue; }
             if (intent == NpcIntent.Flee && Gameplay.Actor(id).ThreatId is int danger && World.Characters.TryGetValue(danger,out var hazard))
             {
                 if (paths[id].Count > 0) continue;
-                var escape = from with { X = from.X+Math.Sign(from.X-hazard.X)*4, Y = from.Y+Math.Sign(from.Y-hazard.Y)*4 };
+                var escape = new GridPosition(from.X+Math.Sign(from.X-hazard.X)*4, from.Y+Math.Sign(from.Y-hazard.Y)*4,from.Z);
                 var route = Pathfinder.Find(World,id,escape,maxExpanded:128);
                 if (route is { Length: > 0 }) paths[id] = new(route);
                 else

@@ -235,6 +235,7 @@ public sealed class PrototypeSession
     {
         if (IsPaused) return;
         input = direction;
+        if (direction is Direction intended) Gameplay.TryOrient(0,intended.ToFacing());
         var start = Stopwatch.GetTimestamp();
         scheduler.Tick();
         Measurements.RecordTick(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
@@ -257,6 +258,7 @@ public sealed class PrototypeSession
     private bool Move(int id, Direction direction, long tick)
     {
         if (!Gameplay.CanMove(id) || tick < nextMovement.GetValueOrDefault(id) || !World.Characters.TryGetValue(id,out var from)) return false;
+        Gameplay.TryOrient(id,direction.ToFacing());
         if (!World.TryMove(id, direction)) return false;
         var bag = Gameplay.Actor(id).Inventory;
         int duration = id == 0 && IsRunning && Gameplay.Actor(0).Stamina >= RunCost ? Math.Max(1,movementPeriod/2) : movementPeriod;
@@ -280,6 +282,7 @@ public sealed class PrototypeSession
                 if (World.IsAdjacent(id,home.Building))
                 {
                     paths[id].Clear();
+                    Gameplay.TryOrient(id,FacingExtensions.FromOffset(home.Building.X-from.X,home.Building.Y-from.Y));
                     if (!Communities.TryDeposit(id,ItemKind.Wood)) Communities.TryDeposit(id,ItemKind.Stone);
                 }
                 else if (paths[id].Count==0)
@@ -310,7 +313,11 @@ public sealed class PrototypeSession
             if (intent == NpcIntent.Defend && Gameplay.Actor(id).ThreatId is int threat && World.Characters.TryGetValue(threat,out var enemy))
             {
                 paths[id].Clear();
-                if (World.IsAdjacent(id,enemy,true)) Gameplay.TryAttack(id,enemy,TickCount);
+                if (World.IsAdjacent(id,enemy,true))
+                {
+                    Gameplay.TryOrient(id,FacingExtensions.FromOffset(enemy.X-from.X,enemy.Y-from.Y));
+                    Gameplay.TryAttack(id,TickCount);
+                }
                 else
                 {
                     foreach (var direction in Enum.GetValues<Direction>())
@@ -326,7 +333,11 @@ public sealed class PrototypeSession
             {
                 bool started = false;
                 foreach (var direction in Enum.GetValues<Direction>())
-                    if (Gameplay.TryExtract(id,from.Step(direction),TickCount)) { started = true; break; }
+                {
+                    if (!World.CanExtract(id,from.Step(direction),Gameplay.Actor(id).Inventory.MainHand)) continue;
+                    Gameplay.TryOrient(id,direction.ToFacing());
+                    if (Gameplay.TryExtract(id,TickCount)) { started = true; break; }
+                }
                 if (started) continue;
             }
             var goal = new GridPosition(
@@ -358,6 +369,10 @@ public sealed class PrototypeSession
         return success;
     }
 
+    public bool TryOrient(Facing facing) => !IsPaused && Gameplay.TryOrient(0,facing);
+    public bool TryAttack() => !IsPaused && Command(Gameplay.TryAttack(0,TickCount),"ATTAQUE","ATTAQUE IMPOSSIBLE");
+    public bool TryExtract() => !IsPaused && Command(Gameplay.TryExtract(0,TickCount),"EXTRACTION","OUTIL OU CIBLE");
+    public bool SetGuard(bool active) => Gameplay.SetGuard(0,active && !IsPaused);
     public bool TryAttack(GridPosition target) => !IsPaused && Command(Gameplay.TryAttack(0,target,TickCount),"ATTAQUE","ATTAQUE IMPOSSIBLE");
     public bool TryExtract(GridPosition target) => !IsPaused && Command(Gameplay.TryExtract(0,target,TickCount),"EXTRACTION","OUTIL OU CIBLE");
     public bool TryBandage() => !IsPaused && Command(Gameplay.TryBandage(0,TickCount),"SOIN EN COURS","SOIN IMPOSSIBLE");

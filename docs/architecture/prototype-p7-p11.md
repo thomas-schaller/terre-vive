@@ -14,12 +14,13 @@ TERRE_VIVE_NPCS=100 dotnet run --project src/TerreVive.MonoGame
 
 | Commande | Effet |
 |---|---|
-| Flèches | Marcher (4 directions, occupation exclusive) |
+| Flèches | Marcher et s'orienter (4 directions, occupation exclusive) |
 | Maj + flèches | Courir, consommer l'endurance ; marche possible à zéro |
-| Souris | Orienter la cible adjacente (cadre jaune), survoler un PNJ pour lire son état |
-| E | Extraire la cellule voisine cardinale avec l'outil adapté |
-| F | Attaquer la cellule visée (8 directions) |
-| B maintenu | Lever le bouclier vers la cible ; immobilité et pas d'attaque |
+| R + flèches | Pivoter sans déplacement ; deux flèches donnent une diagonale |
+| Souris | Survoler un PNJ pour lire son état ; clics sur les menus uniquement |
+| E | Extraire la cellule cardinale devant soi avec l'outil adapté |
+| F | Attaquer la cellule devant soi (8 directions) |
+| B maintenu | Lever le bouclier devant soi ; pas de déplacement ni d'attaque, rotation possible |
 | G | Ramasser un objet sur sa propre cellule |
 | H | Utiliser un bandage si blessé |
 | I | Inventaire (pause), choisir par 1–7 ou clic ; Entrée équipe (bouclier : bascule), U retire l'objet principal, D dépose une unité non équipée. Fermer pour que l'action d'équipement temporisée se termine. |
@@ -39,7 +40,7 @@ Capacité de démonstration 20 unités de poids, objets équipés compris ; bois
 
 ## P10 — Combat
 
-Cible cellulaire adjacente dans huit directions ; préparation 6 ticks, récupération 6, coût 8, dégâts 10 mains nues, 15 outil, 20 épée. Si cible partie avant l'impact, aucun dégât. Bouclier directionnel sur la cellule visée, blocage annule les dégâts, coût 4 et usure. Deux attaques armées opposées à impact simultané se parent ; les autres géométries restent à étudier. Les coups interrompent les actions de la victime. Soins : bandage en 120 ticks, +20 santé si complet. À zéro santé, PNJ retiré, case libérée, contenu déposé. Mort joueur : simulation arrêtée, relancer (sauvegarde P12). Aucun hasard de touche ni régénération passive. Pas encore d'armure fonctionnelle, de projectiles, de collisions d'armes continues, de dégâts aux bâtiments, de combat multi-cibles ou de réparation.
+Cible cellulaire adjacente dans huit directions ; préparation 6 ticks, récupération 6, coût 8, dégâts 10 mains nues, 15 outil, 20 épée. Si cible partie avant l'impact, aucun dégât. Bouclier directionnel sur la cellule devant le personnage (rotation possible pendant la garde), blocage annule les dégâts, coût 4 et usure. Deux attaques armées opposées à impact simultané se parent ; les autres géométries restent à étudier. Les coups interrompent les actions de la victime. Soins : bandage en 120 ticks, +20 santé si complet. À zéro santé, PNJ retiré, case libérée, contenu déposé. Mort joueur : simulation arrêtée, relancer (sauvegarde P12). Aucun hasard de touche ni régénération passive. Pas encore d'armure fonctionnelle, de projectiles, de collisions d'armes continues, de dégâts aux bâtiments, de combat multi-cibles ou de réparation.
 
 ## P11 — PNJ
 
@@ -50,7 +51,11 @@ Règles de décision simples, distribuées par phase de 30 ticks. Exploration A*
 1. Marcher puis courir ; constater consommation/récupération d'endurance et pause M/I sans avance du temps.
 2. Viser une forêt cardinalement et appuyer sur E ; constater transformation du terrain, bois dans I et usure hache. Changer de main vers pioche puis extraire une roche. Répéter jusqu'à capacité ; vérifier refus sans création de ressources.
 3. Déposer bois depuis I et ramasser G sur la même case ; vérifier poids. Tester dépôt d'objet équipé refusé ; retirer puis déposer et ramasser, vérifier intégrité.
-4. Viser un PNJ adjacent F ; observer délai d'impact, riposte, déplacement hors cible, bouclier B, bandage H, mort et contenu récupérable. Viser et attaquer avec l'épée après changement d'équipement.
+4. S'orienter vers un PNJ adjacent puis F ; observer délai d'impact, riposte, déplacement hors cible, bouclier B, bandage H, mort et contenu récupérable. S'orienter et attaquer avec l'épée après changement d'équipement.
 5. Observer plusieurs PNJ, collecte et sommeil selon l'heure ; observer santé faible et fuite. Relancer avec 100 puis 1000 PNJ ; conserver les résultats du benchmark pour une nouvelle référence.
 
 Les tests automatiques couvrent les invariants de domaine et quelques intégrations de simulation ; compilation et benchmark headless en CI ne remplacent pas la recette graphique Ubuntu. Les règles non réalisées ci-dessus restent des sujets d'implémentation, pas des décisions abandonnées.
+
+
+### Correction de recette : orientation et équipement
+L'orientation appartient au domaine (huit directions), persiste dans les sauvegardes et pilote la cible de l'attaque/extraction et la garde. Le mouvement reste cardinal. L'extraction reste cardinale ; le ramassage sous les pieds et le soin personnel ne nécessitent pas de cible. Aucun cadre jaune de ciblage ni souris nécessaire. Les rectangles d'équipement sont remplacés par des silhouettes de hache, pioche, épée et bouclier ; le bouclier passe devant le personnage lorsqu'il est levé. Le sommeil et les couleurs de faction restent inchangés. Le blocage reste limité à la cellule frontale du prototype ; une zone plus large resterait à définir.

@@ -212,3 +212,6 @@ Sur implementation, suivre [le plan P0–P6](docs/architecture/initialisation-pr
 
 ## Représentation du sommeil — décision validée
 Conserver strictement la couleur de faction du PNJ éveillé ou endormi, sans désaturation ni teinte grise ; utiliser une posture allongée distincte et un indicateur Zzz animé visible de jour comme de nuit. L'éclairage ambiant reste commun ; aucun changement d'occupation de case ni de règles de sommeil. Les états transitoires (menace, sommeil) ne doivent pas remplacer la couleur de faction.
+
+## Correction de recette — orientation
+Les actions dirigées (attaque, extraction, garde) visent devant le personnage sans souris ni cadre jaune. Orientation indépendante du déplacement ; une commande de rotation sur place. La protection du bouclier suit l'orientation. Le déplacement reste cardinal et l'attaque dans huit directions. Pour la recette, R + flèches et rotation en garde ; la géométrie de blocage reste limitée à une cellule frontale, sans décision définitive sur un arc plus large.

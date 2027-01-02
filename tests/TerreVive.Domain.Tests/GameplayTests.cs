@@ -95,6 +95,7 @@ public class GameplayTests
         var world = new World(5,5,new(2,2,0));
         Assert.True(world.TryAddNpc(1,new(3,3,0)));
         var rules = new Gameplay(world);
+        Assert.True(rules.TryOrient(0,Facing.SouthEast));
         Assert.True(rules.TryAttack(0,new(3,3,0),0));
         Assert.False(rules.CanMove(0));
         rules.Tick(5);
@@ -114,6 +115,7 @@ public class GameplayTests
         var rules = new Gameplay(world);
         rules.Actor(1).Damage(90);
         Assert.True(rules.Actor(1).Inventory.TryAdd(ItemKind.Stone));
+        Assert.True(rules.TryOrient(0,Facing.East));
         Assert.True(rules.TryAttack(0,new(3,2,0),0));
         rules.Tick(6);
         Assert.False(world.Characters.ContainsKey(1));
@@ -146,7 +148,9 @@ public class GameplayTests
         var bag = rules.Actor(1).Inventory;
         bag.TryAdd(ItemKind.Shield);
         bag.TryEquip(ItemKind.Shield);
+        Assert.True(rules.TryOrient(1,Facing.West));
         Assert.True(rules.SetGuard(1,new(2,2,0),true));
+        Assert.True(rules.TryOrient(0,Facing.East));
         Assert.True(rules.TryAttack(0,new(3,2,0),0));
         rules.Tick(6);
         Assert.Equal(100,rules.Actor(1).Health);
@@ -164,7 +168,9 @@ public class GameplayTests
             var bag = rules.Actor(id).Inventory;
             bag.TryAdd(ItemKind.Sword); bag.TryEquip(ItemKind.Sword);
         }
+        Assert.True(rules.TryOrient(0,Facing.East));
         Assert.True(rules.TryAttack(0,new(3,2,0),0));
+        Assert.True(rules.TryOrient(1,Facing.West));
         Assert.True(rules.TryAttack(1,new(2,2,0),0));
         rules.Tick(6);
         Assert.Equal(100,rules.Actor(0).Health);
@@ -185,6 +191,7 @@ public class GameplayTests
         rules.Tick(29);
         Assert.Null(bag.MainHand);
         rules.Tick(30);
+        Assert.True(rules.TryOrient(0,Facing.East));
         Assert.True(rules.TryExtract(0,new(11,8,0),30));
         rules.Tick(89);
         Assert.Equal(0,bag.Count(ItemKind.Wood));
@@ -199,6 +206,7 @@ public class GameplayTests
         var world = new World(5,5,new(2,2,0));
         world.TryAddNpc(1,new(3,2,0));
         var rules = new Gameplay(world);
+        Assert.True(rules.TryOrient(0,Facing.East));
         Assert.True(rules.TryAttack(0,new(3,2,0),0));
         Assert.True(world.TryMove(1,Direction.East));
         rules.Tick(6);
@@ -283,5 +291,21 @@ public class GameplayTests
         var restored=Gameplay.Restore(world,game.Capture());
         Assert.Equal(Facing.NorthWest,restored.Actor(0).Facing);
         Assert.Equal(new GridPosition(1,1,0),restored.ActionTarget(0));
+    }
+
+    [Fact]
+    public void LegacyGuardRestoresFacingFromItsFrontCell()
+    {
+        var world=new World(5,5,new(2,2,0));
+        var game=new Gameplay(world);
+        var bag=game.Actor(0).Inventory;
+        bag.TryAdd(ItemKind.Shield); bag.TryEquip(ItemKind.Shield);
+        game.TryOrient(0,Facing.West);
+        Assert.True(game.SetGuard(0,true));
+        var snapshot=game.Capture();
+        snapshot=snapshot with { Actors=snapshot.Actors.Select(a=>a with { Facing=null }).ToArray() };
+        var restored=Gameplay.Restore(world,snapshot);
+        Assert.Equal(Facing.West,restored.Actor(0).Facing);
+        Assert.True(restored.IsGuarding(0));
     }
 }

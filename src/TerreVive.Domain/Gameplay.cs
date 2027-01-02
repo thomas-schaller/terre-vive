@@ -32,15 +32,30 @@ public sealed class Gameplay
                 throw new ArgumentException("Invalid actor identity or occupancy");
         }
         if (!game.actors.ContainsKey(0) || world.Characters.Keys.Any(id=>!game.actors.ContainsKey(id))) throw new ArgumentException("Missing actor");
+        var legacyFacing = snapshot.Actors.Where(actor=>actor.Facing is null).Select(actor=>actor.Id).ToHashSet();
         foreach (var action in snapshot.Activities)
         {
             if (!world.Characters.ContainsKey(action.Id) || !Enum.IsDefined(action.Type) || action.Impact < 0 ||
                 action.End < action.Impact || !game.actions.TryAdd(action.Id,new(action.Type,action.Target,action.Impact,action.End,action.Item,action.Resolved)))
                 throw new ArgumentException("Invalid activity");
+            if (legacyFacing.Contains(action.Id) && action.Type is ActorActivity.Attack or ActorActivity.Extract &&
+                world.IsAdjacent(action.Id,action.Target,true))
+            {
+                var from=world.Characters[action.Id];
+                game.Actor(action.Id).Facing=FacingExtensions.FromOffset(action.Target.X-from.X,action.Target.Y-from.Y);
+            }
         }
         foreach (var guard in snapshot.Guards)
+        {
             if (!world.Characters.ContainsKey(guard.Id) || !world.IsAdjacent(guard.Id,guard.Position,true) ||
                 !game.guards.TryAdd(guard.Id,guard.Position)) throw new ArgumentException("Invalid guard");
+            if (legacyFacing.Contains(guard.Id))
+            {
+                var from=world.Characters[guard.Id];
+                game.Actor(guard.Id).Facing=FacingExtensions.FromOffset(guard.Position.X-from.X,guard.Position.Y-from.Y);
+            }
+            if (game.FrontOf(guard.Id)!=guard.Position) throw new ArgumentException("Invalid guard facing");
+        }
         return game;
     }
 
@@ -51,9 +66,22 @@ public sealed class Gameplay
     public ActorActivity? CurrentActivity(int id) => actions.TryGetValue(id,out var state) ? state.Type : null;
     public bool IsGuarding(int id) => guards.ContainsKey(id);
     public GridPosition? ActionTarget(int id) => actions.TryGetValue(id,out var state) ? state.Target : null;
+    public GridPosition FrontOf(int id) => world.Characters[id].Step(Actor(id).Facing);
+    public bool TryOrient(int id,Facing facing)
+    {
+        if (!Enum.IsDefined(facing) || !actors.TryGetValue(id,out var actor) || !actor.IsAlive ||
+            actor.Sleeping || actions.ContainsKey(id)) return false;
+        actor.Facing=facing;
+        if (guards.ContainsKey(id)) guards[id]=FrontOf(id);
+        return true;
+    }
+    public bool TryAttack(int id,long tick) => CanMove(id) && TryAttack(id,FrontOf(id),tick);
+    public bool TryExtract(int id,long tick) => CanMove(id) && TryExtract(id,FrontOf(id),tick);
+    public bool SetGuard(int id,bool active) => !active ? SetGuard(id,default,false) :
+        actors.TryGetValue(id,out var actor) && actor.IsAlive && SetGuard(id,FrontOf(id),true);
     public bool TryAttack(int id, GridPosition target, long tick)
     {
-        if (!CanMove(id) || !world.IsAdjacent(id,target,true)) return false;
+        if (!CanMove(id) || target != FrontOf(id)) return false;
         var actor = Actor(id);
         if (actor.Inventory.MainHand is not null && actor.Inventory.MainIntegrity == 0) return false;
         if (!actor.TrySpend(8)) return false;
@@ -62,7 +90,7 @@ public sealed class Gameplay
     }
     public bool TryExtract(int id,GridPosition target,long tick)
     {
-        if (!CanMove(id)) return false;
+        if (!CanMove(id) || target != FrontOf(id)) return false;
         var bag = Actor(id).Inventory;
         if (!world.CanExtract(id,target,bag.MainHand) || bag.MainIntegrity == 0) return false;
         if (!Actor(id).TrySpend(6)) return false;
@@ -85,6 +113,7 @@ public sealed class Gameplay
     public bool SetGuard(int id,GridPosition target,bool active)
     {
         if (!active) { guards.Remove(id); return true; }
+        if (!actors.TryGetValue(id,out var actor) || !actor.IsAlive || actor.Sleeping || target != FrontOf(id)) return false;
         if (guards.ContainsKey(id)) return true;
         var bag = Actor(id).Inventory;
         if (!CanMove(id) || !bag.ShieldEquipped || bag.ShieldIntegrity == 0 || !world.IsAdjacent(id,target,true)) return false;

@@ -36,6 +36,23 @@ public static class PrototypeSprite
         }
         return bytes;
     }
+    public static byte[] CreateRgba(Facing facing,int frame)
+    {
+        var source=CreateRgba(Direction.South,frame);
+        var result=new byte[source.Length];
+        double angle=(int)facing*Math.PI/4, cos=Math.Cos(angle), sin=Math.Sin(angle);
+        double center=(Size-1)/2.0;
+        for(int y=0;y<Size;y++)
+        for(int x=0;x<Size;x++)
+        {
+            int u=(int)Math.Round(center+(x-center)*cos+(y-center)*sin);
+            int v=(int)Math.Round(center-(x-center)*sin+(y-center)*cos);
+            if(u>=0 && u<Size && v>=0 && v<Size)
+                Array.Copy(source,(v*Size+u)*4,result,(y*Size+x)*4,4);
+        }
+        return result;
+    }
+
     // A distinct lying pose, not a rotated walking frame: head and body share
     // a horizontal axis, limbs are tucked and the visible eye is closed.
     public static byte[] CreateSleepingRgba()

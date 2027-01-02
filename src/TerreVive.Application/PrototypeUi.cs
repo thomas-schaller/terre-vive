@@ -40,7 +40,11 @@ public static class PrototypeUi
             Text(pixels,HudWidth,HudHeight,$"PNJ {id} {intent}",12,145);
             Text(pixels,HudWidth,HudHeight,$"S {npc.Health} E {npc.Stamina} F {npc.Energy}",12,163);
         }
-        else Text(pixels,HudWidth,HudHeight,"SHIFT COURSE H SOIN",12,150);
+        else
+        {
+            Text(pixels,HudWidth,HudHeight,"R + FLECHES PIVOTER",12,145);
+            Text(pixels,HudWidth,HudHeight,"SHIFT COURSE H SOIN",12,163);
+        }
         Text(pixels,HudWidth,HudHeight,"C COMMUNAUTES F5 F9 SAVE",12,182);
         return pixels;
     }

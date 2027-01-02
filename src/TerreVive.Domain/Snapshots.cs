@@ -3,7 +3,7 @@ namespace TerreVive.Domain;
 // Persistence data only: no graphics, external clock or framework-specific serializer.
 public sealed record ItemSnapshot(ItemKind Kind,int Integrity);
 public sealed record InventorySnapshot(int Capacity,ItemSnapshot[] Items,ItemKind? MainHand,bool ShieldEquipped);
-public sealed record ActorSnapshot(int Id,bool Npc,bool Nocturnal,int Health,int Stamina,double Energy,bool Sleeping,int? ThreatId,InventorySnapshot Inventory);
+public sealed record ActorSnapshot(int Id,bool Npc,bool Nocturnal,int Health,int Stamina,double Energy,bool Sleeping,int? ThreatId,InventorySnapshot Inventory,Facing? Facing = null);
 public sealed record TerrainCellSnapshot(GridPosition Position,TerrainType Type);
 public sealed record TerrainSnapshot(TerrainGenerationSettings Settings,ulong RandomState,TerrainCellSnapshot[] Cells);
 public sealed record CharacterLocation(int Id,GridPosition Position);

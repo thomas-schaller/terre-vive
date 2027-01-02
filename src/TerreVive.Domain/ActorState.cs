@@ -6,23 +6,25 @@ public sealed class ActorState(bool npc, bool nocturnal)
     public int Health { get; private set; } = 100;
     public int Stamina { get; private set; } = 100;
     public int Energy => (int)Math.Round(energy);
+    public Facing Facing { get; internal set; } = Facing.South;
     public bool Sleeping { get; private set; }
     public bool Nocturnal { get; } = nocturnal;
     public bool IsAlive => Health > 0;
     public Inventory Inventory { get; private set; } = new(20);
     public int? ThreatId { get; set; }
-    public ActorSnapshot Capture(int id) => new(id,npc,Nocturnal,Health,Stamina,energy,Sleeping,ThreatId,Inventory.Capture());
+    public ActorSnapshot Capture(int id) => new(id,npc,Nocturnal,Health,Stamina,energy,Sleeping,ThreatId,Inventory.Capture(),Facing);
     public static ActorState Restore(ActorSnapshot snapshot)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
         if (snapshot.Health is < 0 or > 100 || snapshot.Stamina is < 0 or > 100 ||
             !double.IsFinite(snapshot.Energy) || snapshot.Energy is < 0 or > 100 ||
-            snapshot.Sleeping && (!snapshot.Npc || snapshot.Health == 0))
+            snapshot.Sleeping && (!snapshot.Npc || snapshot.Health == 0) ||
+            snapshot.Facing is Facing facing && !Enum.IsDefined(facing))
             throw new ArgumentException("Invalid actor state");
         return new ActorState(snapshot.Npc,snapshot.Nocturnal)
         {
             Health = snapshot.Health, Stamina = snapshot.Stamina, energy = snapshot.Energy,
-            Sleeping = snapshot.Sleeping, ThreatId = snapshot.ThreatId, Inventory = Inventory.Restore(snapshot.Inventory)
+            Facing = snapshot.Facing ?? Facing.South, Sleeping = snapshot.Sleeping, ThreatId = snapshot.ThreatId, Inventory = Inventory.Restore(snapshot.Inventory)
         };
     }
     public void Damage(int amount) { if (amount > 0) { Health = Math.Max(0, Health - amount); Sleeping = false; } }

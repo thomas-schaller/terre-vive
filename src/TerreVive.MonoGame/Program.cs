@@ -24,7 +24,8 @@ public sealed class PrototypeGame : Game
     private BenchmarkRecorder? benchmark;
     private readonly Stopwatch frameTimer = new();
     private SpriteBatch batch = null!;
-    private readonly Texture2D[,] sprites = new Texture2D[4, PrototypeSprite.FrameCount];
+    private readonly Texture2D[,] sprites = new Texture2D[8, PrototypeSprite.FrameCount];
+    private readonly Dictionary<ItemKind,Texture2D> equipment = new();
     private Texture2D sleepingSprite = null!;
     private readonly Texture2D[] sleepIndicators = new Texture2D[SleepIndicator.FrameCount];
     private readonly Texture2D[] terrainTiles = new Texture2D[4];
@@ -66,10 +67,12 @@ public sealed class PrototypeGame : Game
     protected override void LoadContent()
     {
         batch = new(GraphicsDevice);
-        foreach (var direction in Enum.GetValues<Direction>())
+        foreach (var direction in Enum.GetValues<Facing>())
         for (int frame = 0; frame < PrototypeSprite.FrameCount; frame++)
             sprites[(int)direction, frame] = Texture(PrototypeSprite.Size, PrototypeSprite.Size,
                 PrototypeSprite.CreateRgba(direction, frame));
+        foreach (var item in new[]{ItemKind.Axe,ItemKind.Pickaxe,ItemKind.Sword,ItemKind.Shield})
+            equipment[item]=Texture(EquipmentSprite.Size,EquipmentSprite.Size,EquipmentSprite.CreateRgba(item));
         sleepingSprite = Texture(PrototypeSprite.Size, PrototypeSprite.Size, PrototypeSprite.CreateSleepingRgba());
         for (int frame=0;frame<SleepIndicator.FrameCount;frame++)
             sleepIndicators[frame]=Texture(SleepIndicator.Width,SleepIndicator.Height,SleepIndicator.CreateRgba(frame));
@@ -132,7 +135,22 @@ public sealed class PrototypeGame : Game
         if (Pressed(Keys.I)) session.ToggleScreen(PrototypeScreen.Inventory);
         if (Pressed(Keys.C)) session.ToggleScreen(PrototypeScreen.Communities);
         var mouse = Mouse.GetState();
-        var aim = Aim(mouse);
+        Direction? direction = keys.IsKeyDown(Keys.Up) ? Direction.North :
+            keys.IsKeyDown(Keys.Down) ? Direction.South :
+            keys.IsKeyDown(Keys.Left) ? Direction.West :
+            keys.IsKeyDown(Keys.Right) ? Direction.East : null;
+        bool turnOnly=keys.IsKeyDown(Keys.R);
+        if (!session.IsPaused)
+        {
+            if (turnOnly)
+            {
+                int x=(keys.IsKeyDown(Keys.Right)?1:0)-(keys.IsKeyDown(Keys.Left)?1:0);
+                int y=(keys.IsKeyDown(Keys.Down)?1:0)-(keys.IsKeyDown(Keys.Up)?1:0);
+                if (x!=0 || y!=0) session.TryOrient(FacingExtensions.FromOffset(x,y));
+            }
+            else if (direction is Direction intended) session.TryOrient(intended.ToFacing());
+        }
+        session.SetGuard(keys.IsKeyDown(Keys.B));
         if (session.Screen == PrototypeScreen.Inventory)
         {
             for (int i = 0; i < Enum.GetValues<ItemKind>().Length; i++)
@@ -143,12 +161,11 @@ public sealed class PrototypeGame : Game
         }
         else if (!session.IsPaused)
         {
-            if (Pressed(Keys.E)) session.TryExtract(aim);
-            if (Pressed(Keys.F)) session.TryAttack(aim);
+            if (Pressed(Keys.E)) session.TryExtract();
+            if (Pressed(Keys.F)) session.TryAttack();
             if (Pressed(Keys.G)) session.TryPickup();
             if (Pressed(Keys.H)) session.TryBandage();
         }
-        session.SetGuard(aim,keys.IsKeyDown(Keys.B));
         session.IsRunning = keys.IsKeyDown(Keys.LeftShift) || keys.IsKeyDown(Keys.RightShift);
         previousKeys = keys;
         if (mouse.LeftButton == ButtonState.Pressed && previousMouse.LeftButton != ButtonState.Pressed)
@@ -175,11 +192,7 @@ public sealed class PrototypeGame : Game
         }
         previousMouse = mouse;
 
-        Direction? direction = keys.IsKeyDown(Keys.Up) ? Direction.North :
-            keys.IsKeyDown(Keys.Down) ? Direction.South :
-            keys.IsKeyDown(Keys.Left) ? Direction.West :
-            keys.IsKeyDown(Keys.Right) ? Direction.East : null;
-        if (!screenWasOpen && !skip) session.Advance(time.ElapsedGameTime.TotalSeconds, direction);
+        if (!screenWasOpen && !skip) session.Advance(time.ElapsedGameTime.TotalSeconds, turnOnly ? null : direction);
         if (!session.PlayerDead && session.TickCount-lastAutoTick>=3600)
         {
             lastAutoTick=session.TickCount;
@@ -227,17 +240,6 @@ public sealed class PrototypeGame : Game
 
     public void SaveOnExit() => Save("auto",quiet:true);
 
-    private GridPosition Aim(MouseState mouse)
-    {
-        double dx = mouse.X - GraphicsDevice.Viewport.Width / 2.0;
-        double dy = mouse.Y - GraphicsDevice.Viewport.Height / 2.0;
-        var position = session.World.Position;
-        if (Math.Abs(dx) < 1 && Math.Abs(dy) < 1) return position.Step(Direction.South);
-        int x = Math.Abs(dx) >= Math.Abs(dy) * 0.414 ? Math.Sign(dx) : 0;
-        int y = Math.Abs(dy) >= Math.Abs(dx) * 0.414 ? Math.Sign(dy) : 0;
-        return position with { X = position.X+x, Y = position.Y+y };
-    }
-
     protected override void Draw(GameTime time)
     {
         GraphicsDevice.Clear(Color.Black);
@@ -271,19 +273,6 @@ public sealed class PrototypeGame : Game
             if (session.World.HasGroundItems(position))
                 batch.Draw(marker,new Rectangle(x*Cell+22,y*Cell+22,20,20),Color.Gold);
         }
-        if (benchmark is null && !session.IsPaused)
-        {
-            var target = session.Gameplay.ActionTarget(0) ?? Aim(Mouse.GetState());
-            if (session.World.IsAdjacent(0,target,true))
-            {
-                var outline = new Rectangle(target.X*Cell,target.Y*Cell,Cell,Cell);
-                batch.Draw(marker,new Rectangle(outline.X,outline.Y,Cell,2),Color.Yellow);
-                batch.Draw(marker,new Rectangle(outline.X,outline.Bottom-2,Cell,2),Color.Yellow);
-                batch.Draw(marker,new Rectangle(outline.X,outline.Y,2,Cell),Color.Yellow);
-                batch.Draw(marker,new Rectangle(outline.Right-2,outline.Y,2,Cell),Color.Yellow);
-            }
-        }
-
         foreach (var character in session.World.Characters)
         {
             var p = Center(character.Key);
@@ -296,21 +285,27 @@ public sealed class PrototypeGame : Game
             if(!visual.Sleeping)
             {
                 var pose=session.VisualAnimation(character.Key);
-                sprite=sprites[(int)pose.Direction,pose.Frame];
+                sprite=sprites[(int)actor.Facing,actor.Facing == pose.Direction.ToFacing() ? pose.Frame : 0];
             }
             batch.Draw(sprite,
                 new Rectangle((int)Math.Floor(p.X - PrototypeSprite.Size * SpriteScale / 2f), (int)Math.Floor(p.Y - PrototypeSprite.Size * SpriteScale / 2f), PrototypeSprite.Size * SpriteScale, PrototypeSprite.Size * SpriteScale),
                 new Color(lit.Red,lit.Green,lit.Blue));
-            if(actor.Inventory.MainHand is not null)
-                batch.Draw(marker,visual.Sleeping ? new Rectangle((int)p.X+2,(int)p.Y+13,20,6) :
-                    new Rectangle((int)p.X+16,(int)p.Y-4,8,20),Color.Silver);
+            var (fx,fy)=actor.Facing.Offset();
+            var front=Vector2.Normalize(new Vector2(fx,fy));
+            var rightHand=new Vector2(front.Y,-front.X);
+            float rotation=(int)actor.Facing*MathHelper.PiOver4;
+            var origin=new Vector2(EquipmentSprite.Size/2f);
+            if(actor.Inventory.MainHand is ItemKind item && equipment.TryGetValue(item,out var texture))
+                batch.Draw(texture,p+(visual.Sleeping?new Vector2(13,17):rightHand*20),null,light,
+                    visual.Sleeping?MathHelper.PiOver2:rotation,origin,1.5f,SpriteEffects.None,0);
             if(actor.Inventory.ShieldEquipped)
-                batch.Draw(marker,visual.Sleeping ? new Rectangle((int)p.X-23,(int)p.Y+12,18,10) :
-                    new Rectangle((int)p.X-24,(int)p.Y-4,10,18),Color.SteelBlue);
+                batch.Draw(equipment[ItemKind.Shield],p+(visual.Sleeping?new Vector2(-14,17):
+                    session.Gameplay.IsGuarding(character.Key)?front*22:-rightHand*20),null,light,
+                    visual.Sleeping?0:rotation,origin,1.5f,SpriteEffects.None,0);
             if(actor.Health<100)
                 batch.Draw(marker,new Rectangle((int)p.X-24,(int)p.Y+(visual.Sleeping?24:-32),actor.Health*48/100,6),Color.LimeGreen);
-            if(!visual.Sleeping && (session.Gameplay.CurrentActivity(character.Key)==ActorActivity.Attack || session.Gameplay.IsGuarding(character.Key)))
-                batch.Draw(marker,new Rectangle((int)p.X-24,(int)p.Y+24,48,6),session.Gameplay.IsGuarding(character.Key)?Color.LightBlue:Color.OrangeRed);
+            if(!visual.Sleeping && session.Gameplay.CurrentActivity(character.Key)==ActorActivity.Attack)
+                batch.Draw(marker,new Rectangle((int)p.X-24,(int)p.Y+24,48,6),Color.OrangeRed);
             if(visual.ThreatMarker)
             {
                 batch.Draw(marker,new Rectangle((int)p.X+23,(int)p.Y-23,4,10),Color.OrangeRed);
@@ -366,6 +361,7 @@ public sealed class PrototypeGame : Game
             marker?.Dispose();
             sleepingSprite?.Dispose();
             foreach(var indicator in sleepIndicators) indicator?.Dispose();
+            foreach (var texture in equipment.Values) texture.Dispose();
             foreach (var sprite in sprites) sprite?.Dispose();
             foreach (var tile in terrainTiles) tile?.Dispose();
             batch?.Dispose();

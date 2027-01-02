@@ -117,4 +117,18 @@ public class PrototypeGraphicsTests
         Assert.True(White(frames[1])<White(frames[2]));
         Assert.All(frames,bytes=>Assert.Equal(SleepIndicator.Width*SleepIndicator.Height*4,bytes.Length));
     }
+
+    [Fact]
+    public void EquipmentAndFacingSpritesAreDistinct()
+    {
+        var items=new[]{ItemKind.Axe,ItemKind.Pickaxe,ItemKind.Sword,ItemKind.Shield};
+        var masks=items.Select(EquipmentSprite.CreateRgba).ToArray();
+        Assert.Equal(4,masks.Select(Convert.ToHexString).Distinct().Count());
+        Assert.All(masks,mask=>{
+            Assert.Equal(EquipmentSprite.Size*EquipmentSprite.Size*4,mask.Length);
+            Assert.Contains((byte)0,mask);
+        });
+        var poses=Enum.GetValues<Facing>().Select(f=>PrototypeSprite.CreateRgba(f,0)).ToArray();
+        Assert.Equal(8,poses.Select(Convert.ToHexString).Distinct().Count());
+    }
 }

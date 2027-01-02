@@ -37,3 +37,6 @@ La couleur de faction est conservée à l'identique, sans désaturation ni teint
 3. C : observer les communautés, fermer et reprendre. Les stocks augmentent uniquement après collecte et transport. Observer un PNJ en livraison. Pour les communautés éloignées, utiliser coordonnées ou carte.
 4. Capturer pendant extraction/attaque, charger et vérifier un seul impact. Tests automatisés : continuation à mêmes commandes, futurs tirages de terrain, slots et transferts/cohérence des communautés.
 5. Avec 100/1000 PNJ, lancer un nouveau benchmark de référence ; ne pas comparer sans réserve à P6/P11 (RNG et charge métier modifiés). Recette graphique à réaliser sur Ubuntu.
+
+### Compatibilité des sauvegardes et orientation
+L'orientation est sauvegardée pour tous les personnages. Les anciennes sauvegardes v1 sans ce champ restent lisibles : orientation sud par défaut, déduite de la cible d'une attaque/extraction en cours ou de la garde si présente. Aucun changement de version de format requis pour cet ajout optionnel.

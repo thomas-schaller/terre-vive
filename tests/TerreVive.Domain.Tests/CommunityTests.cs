@@ -84,6 +84,7 @@ public class CommunityTests
         var game=new Gameplay(world);
         var bag=game.Actor(0).Inventory;
         bag.TryAdd(ItemKind.Sword); bag.TryEquip(ItemKind.Sword); bag.WearMain();
+        Assert.True(game.TryOrient(0,Facing.East));
         Assert.True(game.TryAttack(0,new(3,2,0),10));
         game.Tick(15);
         var restoredWorld=World.Restore(world.Capture());

@@ -2,7 +2,7 @@ using TerreVive.Domain;
 
 namespace TerreVive.Application;
 
-public enum PrototypeScreen { None, Map, Inventory }
+public enum PrototypeScreen { None, Map, Inventory, Communities }
 
 public readonly record struct Rgb(byte Red, byte Green, byte Blue)
 {
@@ -26,6 +26,7 @@ public static class Daylight
 public static class PrototypeTerrain
 {
     public const int Size = 32;
+    public const int DisplaySize = Size * 2;
 
     public static Rgb MapColor(TerrainType terrain) => terrain switch
     {
@@ -80,6 +81,12 @@ public static class PrototypeMap
             Paint(x, y, world.TryGetTerrain(new(left + x, top + y, player.Z), out var type)
                 ? PrototypeTerrain.MapColor(type) : new Rgb(19, 26, 29));
 
+        foreach (var building in world.Buildings)
+        {
+            int x=building.X-left,y=building.Y-top;
+            if (x>=0 && x<Cells && y>=0 && y<Cells && building.Z==player.Z)
+                Paint(x,y,new Rgb(222,178,81));
+        }
         foreach (var character in world.Characters)
         {
             int x = character.Value.X - left, y = character.Value.Y - top;

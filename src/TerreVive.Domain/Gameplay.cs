@@ -1,6 +1,6 @@
 namespace TerreVive.Domain;
 
-public enum NpcIntent { Explore, Sleep, Defend, Gather, Rest, Flee }
+public enum NpcIntent { Explore, Sleep, Defend, Gather, Rest, Flee, Deliver }
 public enum ActorActivity { Attack, Extract, Bandage, Equip }
 
 public sealed class Gameplay
@@ -10,11 +10,40 @@ public sealed class Gameplay
     private readonly Dictionary<int,ActionState> actions = new();
     private readonly Dictionary<int,GridPosition> guards = new();
     private sealed record ActionState(ActorActivity Type, GridPosition Target, long Impact, long End, ItemKind? Item = null, bool Resolved = false);
+    public event Action<int>? ActorDied;
     public Gameplay(World world)
     {
         this.world = world;
         foreach (var id in world.Characters.Keys) actors.Add(id,new(id != 0,id % 2 == 0));
     }
+    public GameplaySnapshot Capture() => new(actors.Select(pair=>pair.Value.Capture(pair.Key)).ToArray(),
+        actions.Select(pair=>new ActivitySnapshot(pair.Key,pair.Value.Type,pair.Value.Target,pair.Value.Impact,pair.Value.End,pair.Value.Item,pair.Value.Resolved)).ToArray(),
+        guards.Select(pair=>new CharacterLocation(pair.Key,pair.Value)).ToArray());
+
+    public static Gameplay Restore(World world,GameplaySnapshot snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        var game = new Gameplay(world);
+        game.actors.Clear();
+        foreach (var actor in snapshot.Actors)
+        {
+            if (actor.Id < 0 || actor.Npc != (actor.Id != 0) || actor.Health > 0 != world.Characters.ContainsKey(actor.Id) ||
+                !game.actors.TryAdd(actor.Id,ActorState.Restore(actor)))
+                throw new ArgumentException("Invalid actor identity or occupancy");
+        }
+        if (!game.actors.ContainsKey(0) || world.Characters.Keys.Any(id=>!game.actors.ContainsKey(id))) throw new ArgumentException("Missing actor");
+        foreach (var action in snapshot.Activities)
+        {
+            if (!world.Characters.ContainsKey(action.Id) || !Enum.IsDefined(action.Type) || action.Impact < 0 ||
+                action.End < action.Impact || !game.actions.TryAdd(action.Id,new(action.Type,action.Target,action.Impact,action.End,action.Item,action.Resolved)))
+                throw new ArgumentException("Invalid activity");
+        }
+        foreach (var guard in snapshot.Guards)
+            if (!world.Characters.ContainsKey(guard.Id) || !world.IsAdjacent(guard.Id,guard.Position,true) ||
+                !game.guards.TryAdd(guard.Id,guard.Position)) throw new ArgumentException("Invalid guard");
+        return game;
+    }
+
     public ActorState Actor(int id) => actors[id];
     public bool IsBusy(int id) => actions.ContainsKey(id);
     public bool CanMove(int id) => actors.TryGetValue(id,out var actor) && actor.IsAlive && !actor.Sleeping &&
@@ -141,6 +170,7 @@ public sealed class Gameplay
         {
             guards.Remove(victim);
             world.RemoveDead(victim,defender.Inventory);
+            ActorDied?.Invoke(victim);
         }
     }
 }

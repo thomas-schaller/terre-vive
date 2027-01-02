@@ -4,20 +4,22 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using TerreVive.Application;
 using TerreVive.Domain;
+using TerreVive.Infrastructure;
 
 namespace TerreVive.MonoGame;
 
 public static class Program
 {
     [STAThread]
-    public static void Main() { using var game = new PrototypeGame(); game.Run(); }
+    public static void Main() { using var game = new PrototypeGame(); game.Run(); game.SaveOnExit(); }
 }
 
 public sealed class PrototypeGame : Game
 {
-    private const int Cell = PrototypeTerrain.Size;
+    private const int Cell = PrototypeTerrain.DisplaySize;
+    private const int SpriteScale = 2;
     private readonly GraphicsDeviceManager graphics;
-    private readonly PrototypeSession session = PrototypeSession.FromEnvironment();
+    private PrototypeSession session = PrototypeSession.FromEnvironment();
     private readonly BenchmarkSettings? benchmarkSettings = BenchmarkSettings.FromEnvironment();
     private BenchmarkRecorder? benchmark;
     private readonly Stopwatch frameTimer = new();
@@ -32,6 +34,10 @@ public sealed class PrototypeGame : Game
     private int selectedItem;
     private bool inventoryDirty;
     private Texture2D marker = null!;
+    private readonly ISaveStore saves = new JsonSaveStore(JsonSaveStore.DefaultDirectory);
+    private string saveSlot = "quick";
+    private long lastAutoTick;
+    private bool skipElapsed;
 
     public PrototypeGame()
     {
@@ -63,7 +69,7 @@ public sealed class PrototypeGame : Game
             sprites[(int)direction, frame] = Texture(PrototypeSprite.Size, PrototypeSprite.Size,
                 PrototypeSprite.CreateRgba(direction, frame));
         foreach (var terrain in Enum.GetValues<TerrainType>())
-            terrainTiles[(int)terrain] = Texture(Cell, Cell, PrototypeTerrain.CreateRgba(terrain));
+            terrainTiles[(int)terrain] = Texture(PrototypeTerrain.Size, PrototypeTerrain.Size, PrototypeTerrain.CreateRgba(terrain));
 
         diagnosticTexture = Texture(DiagnosticPanel.Width, DiagnosticPanel.Height,
             DiagnosticPanel.Render(session, default, Environment.WorkingSet));
@@ -92,6 +98,22 @@ public sealed class PrototypeGame : Game
         var keys = Keyboard.GetState();
         bool Pressed(Keys key) => keys.IsKeyDown(key) && !previousKeys.IsKeyDown(key);
         bool screenWasOpen = session.Screen != PrototypeScreen.None;
+        bool skip = skipElapsed; skipElapsed=false;
+        if (keys.IsKeyDown(Keys.LeftControl) || keys.IsKeyDown(Keys.RightControl))
+        {
+            for (int i=0;i<=3;i++)
+                if (Pressed((Keys)((int)Keys.D0+i)))
+                {
+                    saveSlot=i==0?"quick":i.ToString();
+                    session.Report("SLOT "+saveSlot.ToUpperInvariant());
+                    previousKeys=keys; return;
+                }
+        }
+        if (Pressed(Keys.F5)) { Save(saveSlot); previousKeys=keys; return; }
+        if (Pressed(Keys.F9) || Pressed(Keys.F8))
+        {
+            Load(Pressed(Keys.F8)?"auto":saveSlot); previousKeys=keys; return;
+        }
 
         if (Pressed(Keys.Escape))
         {
@@ -102,6 +124,7 @@ public sealed class PrototypeGame : Game
         if (Pressed(Keys.F3)) diagnosticsVisible = !diagnosticsVisible;
         if (Pressed(Keys.M)) session.ToggleScreen(PrototypeScreen.Map);
         if (Pressed(Keys.I)) session.ToggleScreen(PrototypeScreen.Inventory);
+        if (Pressed(Keys.C)) session.ToggleScreen(PrototypeScreen.Communities);
         var mouse = Mouse.GetState();
         var aim = Aim(mouse);
         if (session.Screen == PrototypeScreen.Inventory)
@@ -150,9 +173,53 @@ public sealed class PrototypeGame : Game
             keys.IsKeyDown(Keys.Down) ? Direction.South :
             keys.IsKeyDown(Keys.Left) ? Direction.West :
             keys.IsKeyDown(Keys.Right) ? Direction.East : null;
-        if (!screenWasOpen) session.Advance(time.ElapsedGameTime.TotalSeconds, direction);
+        if (!screenWasOpen && !skip) session.Advance(time.ElapsedGameTime.TotalSeconds, direction);
+        if (!session.PlayerDead && session.TickCount-lastAutoTick>=3600)
+        {
+            lastAutoTick=session.TickCount;
+            Save("auto",quiet:true);
+        }
         base.Update(time);
     }
+
+    private void Save(string slot,bool quiet=false)
+    {
+        if (benchmarkSettings is not null || session.PlayerDead) return;
+        try
+        {
+            saves.Save(slot,session.Capture());
+            if (!quiet) session.Report("SAUVE "+slot.ToUpperInvariant());
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
+        {
+            Console.Error.WriteLine(error.Message);
+            session.Report("ECHEC SAUVEGARDE");
+        }
+        skipElapsed=true;
+    }
+
+    private void Load(string slot)
+    {
+        try
+        {
+            // Validate and restore entirely before replacing the running session.
+            var restored=PrototypeSession.Restore(saves.Load(slot));
+            session=restored;
+            lastAutoTick=session.TickCount;
+            inventoryDirty=true;
+            frameTimer.Restart();
+            session.Report("CHARGE "+slot.ToUpperInvariant());
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or
+            InvalidOperationException or ArgumentException or NullReferenceException or KeyNotFoundException)
+        {
+            Console.Error.WriteLine(error.Message);
+            session.Report("ECHEC CHARGEMENT");
+        }
+        skipElapsed=true;
+    }
+
+    public void SaveOnExit() => Save("auto",quiet:true);
 
     private GridPosition Aim(MouseState mouse)
     {
@@ -187,8 +254,16 @@ public sealed class PrototypeGame : Game
             var position = new GridPosition(x,y,0);
             if (session.World.TryGetTerrain(position, out var terrain))
                 batch.Draw(terrainTiles[(int)terrain], new Rectangle(x * Cell, y * Cell, Cell, Cell), light);
+            if (session.World.IsBuilding(position))
+            {
+                var home=session.Communities.AtBuilding(position);
+                var roof=home is { IsActive:true } ? home.Kind==CommunityKind.Camp ? new Rgb(146,77,52) : new Rgb(170,120,67) : new Rgb(98,98,93);
+                var litRoof=roof.Multiply(ambient);
+                batch.Draw(marker,new Rectangle(x*Cell+5,y*Cell+5,Cell-10,Cell-10),new Color(litRoof.Red,litRoof.Green,litRoof.Blue));
+                batch.Draw(marker,new Rectangle(x*Cell+Cell/2-7,y*Cell+Cell/2,14,Cell/2-5),new Color(64,43,30));
+            }
             if (session.World.HasGroundItems(position))
-                batch.Draw(marker,new Rectangle(x*Cell+11,y*Cell+11,10,10),Color.Gold);
+                batch.Draw(marker,new Rectangle(x*Cell+22,y*Cell+22,20,20),Color.Gold);
         }
         if (benchmark is null && !session.IsPaused)
         {
@@ -209,20 +284,21 @@ public sealed class PrototypeGame : Game
             if (Math.Abs(p.X - center.X) > half.X + Cell || Math.Abs(p.Y - center.Y) > half.Y + Cell) continue;
             var actor = session.Gameplay.Actor(character.Key);
             var tint = character.Key == World.PlayerId ? new Rgb(82, 127, 206) : actor.Sleeping ? new Rgb(137,137,156) :
-                actor.ThreatId is not null ? new Rgb(220,80,70) : new Rgb(220, 160, 81);
+                actor.ThreatId is not null ? new Rgb(220,80,70) : session.Communities.ForActor(character.Key)?.FactionId switch
+                { 1=>new Rgb(215,180,85),2=>new Rgb(98,182,117),3=>new Rgb(198,111,164),_=>new Rgb(220,160,81) };
             var lit = tint.Multiply(ambient);
             var pose = session.VisualAnimation(character.Key);
             batch.Draw(sprites[(int)pose.Direction, pose.Frame],
-                new Rectangle((int)Math.Floor(p.X - 11), (int)Math.Floor(p.Y - 11), PrototypeSprite.Size, PrototypeSprite.Size),
+                new Rectangle((int)Math.Floor(p.X - PrototypeSprite.Size * SpriteScale / 2f), (int)Math.Floor(p.Y - PrototypeSprite.Size * SpriteScale / 2f), PrototypeSprite.Size * SpriteScale, PrototypeSprite.Size * SpriteScale),
                 new Color(lit.Red, lit.Green, lit.Blue));
             if (actor.Inventory.MainHand is not null)
-                batch.Draw(marker,new Rectangle((int)p.X+8,(int)p.Y-2,4,10),Color.Silver);
+                batch.Draw(marker,new Rectangle((int)p.X+16,(int)p.Y-4,8,20),Color.Silver);
             if (actor.Inventory.ShieldEquipped)
-                batch.Draw(marker,new Rectangle((int)p.X-12,(int)p.Y-2,5,9),Color.SteelBlue);
+                batch.Draw(marker,new Rectangle((int)p.X-24,(int)p.Y-4,10,18),Color.SteelBlue);
             if (actor.Health < 100)
-                batch.Draw(marker,new Rectangle((int)p.X-12,(int)p.Y-16,actor.Health*24/100,3),Color.LimeGreen);
+                batch.Draw(marker,new Rectangle((int)p.X-24,(int)p.Y-32,actor.Health*48/100,6),Color.LimeGreen);
             if (session.Gameplay.CurrentActivity(character.Key) == ActorActivity.Attack || session.Gameplay.IsGuarding(character.Key))
-                batch.Draw(marker,new Rectangle((int)p.X-12,(int)p.Y+12,24,3),session.Gameplay.IsGuarding(character.Key) ? Color.LightBlue : Color.OrangeRed);
+                batch.Draw(marker,new Rectangle((int)p.X-24,(int)p.Y+24,48,6),session.Gameplay.IsGuarding(character.Key) ? Color.LightBlue : Color.OrangeRed);
         }
         batch.End();
 

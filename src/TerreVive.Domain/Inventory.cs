@@ -22,6 +22,23 @@ public sealed class Inventory(int capacity)
     };
     public bool CanAdd(ItemKind item, int amount = 1) =>
         amount > 0 && (long)Weight + (long)UnitWeight(item) * amount <= Capacity;
+    public InventorySnapshot Capture() => new(Capacity,items.Select(item=>new ItemSnapshot(item.Kind,item.Integrity)).ToArray(),MainHand,ShieldEquipped);
+    public static Inventory Restore(InventorySnapshot snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        ArgumentNullException.ThrowIfNull(snapshot.Items);
+        var bag = new Inventory(snapshot.Capacity);
+        foreach (var item in snapshot.Items)
+        {
+            if (!Enum.IsDefined(item.Kind) || item.Integrity is < 0 or > 100 || !bag.TryAdd(new PhysicalItem(item.Kind,item.Integrity)))
+                throw new ArgumentException("Invalid inventory item or capacity");
+        }
+        if (snapshot.MainHand is ItemKind hand && (hand == ItemKind.Shield || !bag.TryEquip(hand)))
+            throw new ArgumentException("Invalid main hand");
+        if (snapshot.ShieldEquipped && !bag.TryEquip(ItemKind.Shield))
+            throw new ArgumentException("Missing shield");
+        return bag;
+    }
     public bool TryAdd(ItemKind item, int amount = 1)
     {
         if (!CanAdd(item,amount)) return false;

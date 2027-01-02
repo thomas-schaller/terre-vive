@@ -24,6 +24,7 @@ public sealed class World
     private readonly int explorationRadius;
     private readonly Dictionary<int, GridPosition> characters = new();
     private readonly HashSet<GridPosition> occupied = new();
+    private readonly HashSet<GridPosition> buildings = new();
     private readonly Dictionary<GridPosition, List<PhysicalItem>> ground = new();
     private GridPosition lastPlayerPosition;
 
@@ -32,6 +33,7 @@ public sealed class World
     public int GeneratedCellCount => terrain?.Count ?? Width * Height;
     public GridPosition Position => characters.GetValueOrDefault(PlayerId,lastPlayerPosition);
     public IReadOnlyDictionary<int, GridPosition> Characters { get; }
+    public IEnumerable<GridPosition> Buildings => buildings;
 
     public World(int width, int height, GridPosition start, IEnumerable<GridPosition>? blocked = null)
     {
@@ -69,6 +71,47 @@ public sealed class World
         occupied.Add(start);
     }
 
+    public WorldSnapshot Capture() => new(Width,Height,explorationRadius,lastPlayerPosition,terrain?.Capture(),
+        obstacles.ToArray(),buildings.ToArray(),characters.Select(pair=>new CharacterLocation(pair.Key,pair.Value)).ToArray(),
+        ground.Select(pair=>new GroundSnapshot(pair.Key,pair.Value.Select(item=>new ItemSnapshot(item.Kind,item.Integrity)).ToArray())).ToArray());
+
+    private World(WorldSnapshot snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        if (snapshot.Width <= 0 || snapshot.Height <= 0 || snapshot.ExplorationRadius < 0 ||
+            snapshot.Terrain is not null && snapshot.ExplorationRadius < 1)
+            throw new ArgumentException("Invalid world dimensions");
+        Width = snapshot.Width; Height = snapshot.Height; explorationRadius = snapshot.ExplorationRadius;
+        lastPlayerPosition = snapshot.LastPlayerPosition;
+        obstacles = new(snapshot.Obstacles);
+        terrain = snapshot.Terrain is null ? null : TerrainMap.Restore(snapshot.Terrain);
+        Characters = new ReadOnlyDictionary<int,GridPosition>(characters);
+        foreach (var position in snapshot.Buildings)
+            if (!TryPlaceBuilding(position)) throw new ArgumentException("Invalid building");
+        foreach (var location in snapshot.Characters)
+        {
+            if (location.Id < 0 || !IsFree(location.Position) || !characters.TryAdd(location.Id,location.Position))
+                throw new ArgumentException("Invalid character occupancy");
+            occupied.Add(location.Position);
+        }
+        foreach (var pile in snapshot.Ground)
+        {
+            if (!TryGetTerrain(pile.Position,out _) || pile.Items.Length == 0 || ground.ContainsKey(pile.Position))
+                throw new ArgumentException("Invalid ground pile");
+            foreach (var item in pile.Items)
+            {
+                if (!Enum.IsDefined(item.Kind) || item.Integrity is < 0 or > 100) throw new ArgumentException("Invalid ground item");
+                Place(pile.Position,new PhysicalItem(item.Kind,item.Integrity));
+            }
+        }
+        if (!Contains(lastPlayerPosition)) throw new ArgumentException("Invalid last player position");
+    }
+    public static World Restore(WorldSnapshot snapshot) => new(snapshot);
+
+    public bool IsBuilding(GridPosition position) => buildings.Contains(position);
+    public bool TryPlaceBuilding(GridPosition position) =>
+        IsFree(position) && TryGetTerrain(position,out var type) && type == TerrainType.Grass && buildings.Add(position);
+
     public bool Contains(GridPosition p) => p.Z == 0 &&
         (terrain is not null || p.X >= 0 && p.X < Width && p.Y >= 0 && p.Y < Height);
 
@@ -82,10 +125,10 @@ public sealed class World
     }
 
     public bool IsBlocked(GridPosition p) =>
-        TryGetTerrain(p, out var type) && type is TerrainType.Rock or TerrainType.Water;
+        buildings.Contains(p) || TryGetTerrain(p, out var type) && type is TerrainType.Rock or TerrainType.Water;
 
     public bool IsFree(GridPosition p) => TryGetTerrain(p, out var type) &&
-        type is TerrainType.Grass or TerrainType.Forest && !occupied.Contains(p);
+        type is TerrainType.Grass or TerrainType.Forest && !occupied.Contains(p) && !buildings.Contains(p);
 
     private void RevealAround(GridPosition p) => terrain?.EnsureRectangle(
         p.X - explorationRadius, p.Y - explorationRadius,

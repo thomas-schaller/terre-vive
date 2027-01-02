@@ -6,7 +6,7 @@ namespace TerreVive.Application;
 public static class PrototypeUi
 {
     public const int HudWidth = 360;
-    public const int HudHeight = 180;
+    public const int HudHeight = 200;
     public const int PanelWidth = 440;
     public const int PanelHeight = 390;
     public static readonly string[] EquipmentSlots =
@@ -16,7 +16,7 @@ public static class PrototypeUi
     {
         var pixels = Background(HudWidth, HudHeight);
         var actor = session.Gameplay.Actor(0);
-        Text(pixels, HudWidth, HudHeight, session.PlayerDead ? "MORT - RELANCER" : session.Message, 12, 8);
+        Text(pixels, HudWidth, HudHeight, session.PlayerDead ? "MORT - F9 OU F8" : session.Message, 12, 8);
         Text(pixels, HudWidth, HudHeight, "SANTE", 12, 30);
         Text(pixels, HudWidth, HudHeight, "ENDURANCE", 12, 52);
         Fill(pixels, HudWidth, 144, 30, 200, 14, new(46, 55, 50));
@@ -32,15 +32,16 @@ public static class PrototypeUi
         if (inspected is int id && id != 0 && session.World.Characters.ContainsKey(id))
         {
             var npc = session.Gameplay.Actor(id);
-            var intent = session.Gameplay.IntentFor(id) switch
+            var intent = session.NpcIntentFor(id) switch
             {
                 NpcIntent.Sleep => "SOMMEIL", NpcIntent.Defend => "DEFENSE", NpcIntent.Gather => "COLLECTE",
-                NpcIntent.Rest => "REPOS", NpcIntent.Flee => "FUITE", _ => "EXPLORATION"
+                NpcIntent.Rest => "REPOS", NpcIntent.Flee => "FUITE", NpcIntent.Deliver => "LIVRAISON", _ => "EXPLORATION"
             };
             Text(pixels,HudWidth,HudHeight,$"PNJ {id} {intent}",12,145);
             Text(pixels,HudWidth,HudHeight,$"S {npc.Health} E {npc.Stamina} F {npc.Energy}",12,163);
         }
         else Text(pixels,HudWidth,HudHeight,"SHIFT COURSE H SOIN",12,150);
+        Text(pixels,HudWidth,HudHeight,"C COMMUNAUTES F5 F9 SAVE",12,182);
         return pixels;
     }
 
@@ -59,14 +60,31 @@ public static class PrototypeUi
                     ((44 + y) * PanelWidth + 12) * 4, PrototypeMap.Size * 4);
             var colours = new[] { PrototypeTerrain.MapColor(TerrainType.Grass),
                 PrototypeTerrain.MapColor(TerrainType.Forest), PrototypeTerrain.MapColor(TerrainType.Rock),
-                PrototypeTerrain.MapColor(TerrainType.Water), new Rgb(100, 188, 255), new Rgb(222, 90, 75) };
-            string[] labels = ["HERBE", "FORET", "ROCHE", "EAU", "JOUEUR", "PNJ"];
+                PrototypeTerrain.MapColor(TerrainType.Water), new Rgb(100, 188, 255), new Rgb(222, 90, 75), new Rgb(222,178,81) };
+            string[] labels = ["HERBE", "FORET", "ROCHE", "EAU", "JOUEUR", "PNJ", "BATIMENT"];
             for (int i = 0; i < labels.Length; i++)
             {
                 Fill(pixels, PanelWidth, 268, 48 + i * 27, 12, 12, colours[i]);
                 Text(pixels, PanelWidth, PanelHeight, labels[i], 288, 48 + i * 27);
             }
             Text(pixels, PanelWidth, PanelHeight, $"X {world.Position.X} Y {world.Position.Y}", 12, 300);
+        }
+        else if (screen==PrototypeScreen.Communities)
+        {
+            Text(pixels,PanelWidth,PanelHeight,"COMMUNAUTES",12,16);
+            int i=0;
+            foreach (var community in session.Communities.All.Take(3))
+            {
+                int y=50+i++*108;
+                Fill(pixels,PanelWidth,12,y,416,100,new(40,51,46));
+                var kind=community.Kind==CommunityKind.Village ? "VILLAGE" : "CAMP";
+                Text(pixels,PanelWidth,PanelHeight,$"{community.Id} {kind} FACTION {community.FactionId}",20,y+6);
+                Text(pixels,PanelWidth,PanelHeight,community.IsActive ? $"PNJ {community.Members.Count} CHEF {community.LeaderId}" : "ABANDONNE",20,y+26);
+                Text(pixels,PanelWidth,PanelHeight,$"X {community.Building.X} Y {community.Building.Y}",20,y+46);
+                Text(pixels,PanelWidth,PanelHeight,$"BOIS {community.Stock(ItemKind.Wood)} PIERRE {community.Stock(ItemKind.Stone)}",20,y+66);
+                Text(pixels,PanelWidth,PanelHeight,$"COFFRE {community.StockWeight}/{community.StockCapacity}",20,y+83);
+            }
+            if (i==0) Text(pixels,PanelWidth,PanelHeight,"AUCUNE COMMUNAUTE",12,54);
         }
         else
         {

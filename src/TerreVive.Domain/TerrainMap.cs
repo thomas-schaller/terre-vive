@@ -9,7 +9,7 @@ public sealed record TerrainGenerationSettings(
 public sealed class TerrainMap
 {
     private readonly Dictionary<GridPosition, TerrainType> cells = new();
-    private readonly Random random;
+    private DeterministicRandom random;
     private readonly TerrainGenerationSettings settings;
 
     public int Count => cells.Count;
@@ -24,6 +24,22 @@ public sealed class TerrainMap
             (long)this.settings.Grass + this.settings.Forest + this.settings.Rock + this.settings.Water +
             8L * this.settings.NeighbourBonus > int.MaxValue)
             throw new ArgumentOutOfRangeException(nameof(settings));
+    }
+
+    public TerrainSnapshot Capture() => new(settings,random.State,cells.Select(pair=>new TerrainCellSnapshot(pair.Key,pair.Value)).ToArray());
+
+    public static TerrainMap Restore(TerrainSnapshot snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        ArgumentNullException.ThrowIfNull(snapshot.Settings);
+        ArgumentNullException.ThrowIfNull(snapshot.Cells);
+        var map = new TerrainMap(0,snapshot.Settings) { random = DeterministicRandom.Restore(snapshot.RandomState) };
+        foreach (var cell in snapshot.Cells)
+        {
+            if (!Enum.IsDefined(cell.Type) || !map.cells.TryAdd(cell.Position,cell.Type))
+                throw new ArgumentException("Invalid terrain cell");
+        }
+        return map;
     }
 
     public bool TryGet(GridPosition position, out TerrainType terrain) => cells.TryGetValue(position, out terrain);

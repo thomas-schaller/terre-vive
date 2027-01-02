@@ -36,4 +36,25 @@ public static class PrototypeSprite
         }
         return bytes;
     }
+    // A distinct lying pose, not a rotated walking frame: head and body share
+    // a horizontal axis, limbs are tucked and the visible eye is closed.
+    public static byte[] CreateSleepingRgba()
+    {
+        var bytes=new byte[Size*Size*4];
+        for(int y=0;y<Size;y++)
+        for(int x=0;x<Size;x++)
+        {
+            bool head=(x-5)*(x-5)+(y-11)*(y-11)<=16;
+            bool torso=x>=8 && x<=14 && y>=8 && y<=14;
+            bool legs=x>=14 && x<=20 && (y>=9 && y<=10 || y>=12 && y<=13);
+            bool arms=x>=9 && x<=13 && (y==7 || y==15);
+            if(!head && !torso && !legs && !arms) continue;
+            int index=(y*Size+x)*4;
+            byte shade=head ? (byte)255 : legs ? (byte)145 : (byte)220;
+            if(head && y==10 && x>=3 && x<=6) shade=75;
+            bytes[index]=bytes[index+1]=bytes[index+2]=shade;
+            bytes[index+3]=255;
+        }
+        return bytes;
+    }
 }

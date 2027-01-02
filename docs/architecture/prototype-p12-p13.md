@@ -27,6 +27,10 @@ Les PNJ équipés récoltent via P8. À partir de trois unités de bois/pierre t
 - M : carte locale, bâtiments en jaune.
 - Personnages de factions de couleurs différentes.
 
+## Retour de recette — représentation du sommeil (validé)
+
+La couleur de faction est conservée à l'identique, sans désaturation ni teinte grise liée au sommeil. La lumière ambiante s'applique à tous les personnages de la même façon. Un sprite horizontal spécifique (œil fermé, membres repliés) remplace la pose debout ; la taille et l'occupation logique de la case ne changent pas. Un indicateur blanc Zzz avec contour sombre, indépendant de la lumière, se compose sur trois phases de 30 ticks (0,5 s chacune), décalées selon l'identifiant du PNJ et figées en pause. Le signal de menace devient un petit point d'exclamation rouge séparé afin de préserver la couleur de faction même en cas d'agression. Le réveil rétablit le sprite de marche et masque les Zzz. Aucun changement de fatigue, IA, sauvegarde ou simulation. Vérifier visuellement les trois factions de jour et de nuit, le passage éveillé/endormi et le réveil ; les tests automatisés contrôlent la palette, la silhouette et le cycle des indicateurs.
+
 ## Recette
 1. Lancer `dotnet run --project src/TerreVive.MonoGame`. Vérifier cases/personnage doublés, déplacement/ciblage, carte M.
 2. F5, parcourir quelques cases, extraire, perdre de l'endurance ; F9 : vérifier retour de l'heure, position, terrain, inventaire et actions. Tester Ctrl+1/2/3 et F8 ; fermer et relancer, F8 reprend sans avance hors session. Tester un chargement manquant sans perte de partie.

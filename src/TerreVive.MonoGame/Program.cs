@@ -25,6 +25,8 @@ public sealed class PrototypeGame : Game
     private readonly Stopwatch frameTimer = new();
     private SpriteBatch batch = null!;
     private readonly Texture2D[,] sprites = new Texture2D[4, PrototypeSprite.FrameCount];
+    private Texture2D sleepingSprite = null!;
+    private readonly Texture2D[] sleepIndicators = new Texture2D[SleepIndicator.FrameCount];
     private readonly Texture2D[] terrainTiles = new Texture2D[4];
     private Texture2D diagnosticTexture = null!, hudTexture = null!, panelTexture = null!;
     private KeyboardState previousKeys;
@@ -68,6 +70,9 @@ public sealed class PrototypeGame : Game
         for (int frame = 0; frame < PrototypeSprite.FrameCount; frame++)
             sprites[(int)direction, frame] = Texture(PrototypeSprite.Size, PrototypeSprite.Size,
                 PrototypeSprite.CreateRgba(direction, frame));
+        sleepingSprite = Texture(PrototypeSprite.Size, PrototypeSprite.Size, PrototypeSprite.CreateSleepingRgba());
+        for (int frame=0;frame<SleepIndicator.FrameCount;frame++)
+            sleepIndicators[frame]=Texture(SleepIndicator.Width,SleepIndicator.Height,SleepIndicator.CreateRgba(frame));
         foreach (var terrain in Enum.GetValues<TerrainType>())
             terrainTiles[(int)terrain] = Texture(PrototypeTerrain.Size, PrototypeTerrain.Size, PrototypeTerrain.CreateRgba(terrain));
 
@@ -284,22 +289,40 @@ public sealed class PrototypeGame : Game
             var p = Center(character.Key);
             if (Math.Abs(p.X - center.X) > half.X + Cell || Math.Abs(p.Y - center.Y) > half.Y + Cell) continue;
             var actor = session.Gameplay.Actor(character.Key);
-            var tint = character.Key == World.PlayerId ? new Rgb(82, 127, 206) : actor.Sleeping ? new Rgb(137,137,156) :
-                actor.ThreatId is not null ? new Rgb(220,80,70) : session.Communities.ForActor(character.Key)?.FactionId switch
-                { 1=>new Rgb(215,180,85),2=>new Rgb(98,182,117),3=>new Rgb(198,111,164),_=>new Rgb(220,160,81) };
-            var lit = tint.Multiply(ambient);
-            var pose = session.VisualAnimation(character.Key);
-            batch.Draw(sprites[(int)pose.Direction, pose.Frame],
+            var visual=CharacterVisual.For(character.Key==World.PlayerId,session.Communities.ForActor(character.Key)?.FactionId,
+                actor.Sleeping,actor.ThreatId is not null);
+            var lit=visual.Tint.Multiply(ambient);
+            var sprite=sleepingSprite;
+            if(!visual.Sleeping)
+            {
+                var pose=session.VisualAnimation(character.Key);
+                sprite=sprites[(int)pose.Direction,pose.Frame];
+            }
+            batch.Draw(sprite,
                 new Rectangle((int)Math.Floor(p.X - PrototypeSprite.Size * SpriteScale / 2f), (int)Math.Floor(p.Y - PrototypeSprite.Size * SpriteScale / 2f), PrototypeSprite.Size * SpriteScale, PrototypeSprite.Size * SpriteScale),
-                new Color(lit.Red, lit.Green, lit.Blue));
-            if (actor.Inventory.MainHand is not null)
-                batch.Draw(marker,new Rectangle((int)p.X+16,(int)p.Y-4,8,20),Color.Silver);
-            if (actor.Inventory.ShieldEquipped)
-                batch.Draw(marker,new Rectangle((int)p.X-24,(int)p.Y-4,10,18),Color.SteelBlue);
-            if (actor.Health < 100)
-                batch.Draw(marker,new Rectangle((int)p.X-24,(int)p.Y-32,actor.Health*48/100,6),Color.LimeGreen);
-            if (session.Gameplay.CurrentActivity(character.Key) == ActorActivity.Attack || session.Gameplay.IsGuarding(character.Key))
-                batch.Draw(marker,new Rectangle((int)p.X-24,(int)p.Y+24,48,6),session.Gameplay.IsGuarding(character.Key) ? Color.LightBlue : Color.OrangeRed);
+                new Color(lit.Red,lit.Green,lit.Blue));
+            if(actor.Inventory.MainHand is not null)
+                batch.Draw(marker,visual.Sleeping ? new Rectangle((int)p.X+2,(int)p.Y+13,20,6) :
+                    new Rectangle((int)p.X+16,(int)p.Y-4,8,20),Color.Silver);
+            if(actor.Inventory.ShieldEquipped)
+                batch.Draw(marker,visual.Sleeping ? new Rectangle((int)p.X-23,(int)p.Y+12,18,10) :
+                    new Rectangle((int)p.X-24,(int)p.Y-4,10,18),Color.SteelBlue);
+            if(actor.Health<100)
+                batch.Draw(marker,new Rectangle((int)p.X-24,(int)p.Y+(visual.Sleeping?24:-32),actor.Health*48/100,6),Color.LimeGreen);
+            if(!visual.Sleeping && (session.Gameplay.CurrentActivity(character.Key)==ActorActivity.Attack || session.Gameplay.IsGuarding(character.Key)))
+                batch.Draw(marker,new Rectangle((int)p.X-24,(int)p.Y+24,48,6),session.Gameplay.IsGuarding(character.Key)?Color.LightBlue:Color.OrangeRed);
+            if(visual.ThreatMarker)
+            {
+                batch.Draw(marker,new Rectangle((int)p.X+23,(int)p.Y-23,4,10),Color.OrangeRed);
+                batch.Draw(marker,new Rectangle((int)p.X+23,(int)p.Y-10,4,4),Color.OrangeRed);
+            }
+            if(visual.Sleeping)
+            {
+                int frame=SleepIndicator.FrameAt(session.TickCount,character.Key);
+                // The indicator is a UI cue, not part of the lit world sprite.
+                batch.Draw(sleepIndicators[frame],new Rectangle((int)p.X+4,(int)p.Y-31,
+                    SleepIndicator.Width,SleepIndicator.Height),Color.White);
+            }
         }
         batch.End();
 
@@ -341,6 +364,8 @@ public sealed class PrototypeGame : Game
             hudTexture?.Dispose();
             panelTexture?.Dispose();
             marker?.Dispose();
+            sleepingSprite?.Dispose();
+            foreach(var indicator in sleepIndicators) indicator?.Dispose();
             foreach (var sprite in sprites) sprite?.Dispose();
             foreach (var tile in terrainTiles) tile?.Dispose();
             batch?.Dispose();

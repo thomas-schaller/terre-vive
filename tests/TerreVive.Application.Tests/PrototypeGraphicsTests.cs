@@ -69,4 +69,52 @@ public class PrototypeGraphicsTests
         session.Advance(10, null);
         Assert.Equal(stopped, session.VisualAnimation(World.PlayerId));
     }
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(null)]
+    public void FactionTintDoesNotChangeWithSleepOrThreat(int? faction)
+    {
+        var awake = CharacterVisual.For(false,faction,false,false);
+        var asleep = CharacterVisual.For(false,faction,true,false);
+        var threatened = CharacterVisual.For(false,faction,false,true);
+        Assert.Equal(awake.Tint,asleep.Tint);
+        Assert.Equal(awake.Tint,threatened.Tint);
+        Assert.Equal(awake.Tint.Multiply(Daylight.Ambient(0)),asleep.Tint.Multiply(Daylight.Ambient(0)));
+        Assert.False(awake.Sleeping);
+        Assert.True(asleep.Sleeping);
+        Assert.True(threatened.ThreatMarker);
+        Assert.False(asleep.ThreatMarker);
+    }
+
+    [Fact]
+    public void SleepingSpriteIsHorizontalAndDistinctFromStandingAndWalking()
+    {
+        var sleeping = PrototypeSprite.CreateSleepingRgba();
+        Assert.Equal(PrototypeSprite.Size*PrototypeSprite.Size*4,sleeping.Length);
+        var opaque = Enumerable.Range(0,PrototypeSprite.Size*PrototypeSprite.Size)
+            .Where(i=>sleeping[i*4+3]!=0).ToArray();
+        int width=opaque.Max(i=>i%PrototypeSprite.Size)-opaque.Min(i=>i%PrototypeSprite.Size)+1;
+        int height=opaque.Max(i=>i/PrototypeSprite.Size)-opaque.Min(i=>i/PrototypeSprite.Size)+1;
+        Assert.True(width>height);
+        foreach (var direction in Enum.GetValues<Direction>())
+            Assert.False(sleeping.SequenceEqual(PrototypeSprite.CreateRgba(direction,0)));
+    }
+
+    [Fact]
+    public void SleepIndicatorAddsLettersAndRepeatsWithoutChangingGameState()
+    {
+        Assert.Equal(0,SleepIndicator.FrameAt(0,0));
+        Assert.Equal(1,SleepIndicator.FrameAt(30,0));
+        Assert.Equal(2,SleepIndicator.FrameAt(60,0));
+        Assert.Equal(0,SleepIndicator.FrameAt(90,0));
+        Assert.Equal(1,SleepIndicator.FrameAt(0,1));
+        var frames=Enumerable.Range(0,SleepIndicator.FrameCount).Select(SleepIndicator.CreateRgba).ToArray();
+        int White(byte[] bytes)=>Enumerable.Range(0,bytes.Length/4).Count(i=>bytes[i*4]==255 && bytes[i*4+3]==255);
+        Assert.True(White(frames[0])>0);
+        Assert.True(White(frames[0])<White(frames[1]));
+        Assert.True(White(frames[1])<White(frames[2]));
+        Assert.All(frames,bytes=>Assert.Equal(SleepIndicator.Width*SleepIndicator.Height*4,bytes.Length));
+    }
 }

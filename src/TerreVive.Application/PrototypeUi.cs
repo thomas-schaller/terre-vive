@@ -2,33 +2,39 @@ using TerreVive.Domain;
 
 namespace TerreVive.Application;
 
-// The common labels describe a UI mock, not implemented health or inventory rules.
+// Pixel UI for the playable prototype; state comes from the domain.
 public static class PrototypeUi
 {
     public const int HudWidth = 360;
-    public const int HudHeight = 112;
+    public const int HudHeight = 144;
     public const int PanelWidth = 440;
-    public const int PanelHeight = 342;
+    public const int PanelHeight = 390;
     public static readonly string[] EquipmentSlots =
         ["TETE", "TORSE", "JAMBES", "PIEDS", "MAIN PRINCIPALE", "MAIN SECONDAIRE"];
 
-    public static byte[] RenderHud()
+    public static byte[] RenderHud(PrototypeSession session)
     {
         var pixels = Background(HudWidth, HudHeight);
-        Text(pixels, HudWidth, HudHeight, "JAUGES FICTIVES", 12, 8);
+        var actor = session.Gameplay.Actor(0);
+        Text(pixels, HudWidth, HudHeight, session.PlayerDead ? "MORT - RELANCER" : session.Message, 12, 8);
         Text(pixels, HudWidth, HudHeight, "SANTE", 12, 30);
         Text(pixels, HudWidth, HudHeight, "ENDURANCE", 12, 52);
-        Fill(pixels, HudWidth, 144, 30, 200, 14, new(113, 178, 104));
-        Fill(pixels, HudWidth, 144, 52, 200, 14, new(207, 183, 92));
+        Fill(pixels, HudWidth, 144, 30, 200, 14, new(46, 55, 50));
+        Fill(pixels, HudWidth, 144, 30, actor.Health * 2, 14, new(113, 178, 104));
+        Fill(pixels, HudWidth, 144, 52, 200, 14, new(46, 55, 50));
+        Fill(pixels, HudWidth, 144, 52, actor.Stamina * 2, 14, new(207, 183, 92));
         Fill(pixels, HudWidth, 12, 78, 150, 26, new(49, 73, 62));
         Fill(pixels, HudWidth, 172, 78, 176, 26, new(49, 73, 62));
         Text(pixels, HudWidth, HudHeight, "M CARTE", 20, 84);
         Text(pixels, HudWidth, HudHeight, "I INVENTAIRE", 180, 84);
+        Text(pixels, HudWidth, HudHeight, "E EXTRAIRE F ATTAQUER", 12, 112);
+        Text(pixels, HudWidth, HudHeight, "G RAMASSER B BOUCLIER", 12, 128);
         return pixels;
     }
 
-    public static byte[] RenderPanel(PrototypeScreen screen, World world)
+    public static byte[] RenderPanel(PrototypeScreen screen, PrototypeSession session, int selected = 0)
     {
+        var world = session.World;
         var pixels = Background(PanelWidth, PanelHeight);
         Fill(pixels, PanelWidth, 300, 10, 128, 28, new(49, 73, 62));
         Text(pixels, PanelWidth, PanelHeight, "FERMER", 314, 17);
@@ -52,14 +58,24 @@ public static class PrototypeUi
         }
         else
         {
-            Text(pixels, PanelWidth, PanelHeight, "INVENTAIRE FICTIF", 12, 16);
-            for (int i = 0; i < EquipmentSlots.Length; i++)
+            var bag = session.Gameplay.Actor(0).Inventory;
+            Text(pixels, PanelWidth, PanelHeight, "INVENTAIRE", 12, 16);
+            Text(pixels, PanelWidth, PanelHeight, $"POIDS {bag.Weight}/{bag.Capacity}", 12, 44);
+            string[] names = ["BOIS","PIERRE","HACHE","PIOCHE","EPEE","BOUCLIER","BANDAGE"];
+            foreach (var item in Enum.GetValues<ItemKind>())
             {
-                Fill(pixels, PanelWidth, 12, 48 + i * 38, 416, 30, new(40, 51, 46));
-                Text(pixels, PanelWidth, PanelHeight, EquipmentSlots[i], 20, 56 + i * 38);
-                Text(pixels, PanelWidth, PanelHeight, "VIDE", 360, 56 + i * 38);
+                int i = (int)item;
+                Fill(pixels, PanelWidth, 12, 70 + i * 27, 416, 24,
+                    i == selected ? new(73,95,71) : new(40,51,46));
+                Text(pixels, PanelWidth, PanelHeight, $"{i+1} {names[i]}", 20, 75 + i*27);
+                Text(pixels, PanelWidth, PanelHeight, bag.MainHand == item || item == ItemKind.Shield && bag.ShieldEquipped ? "EQUIPE" : "-", 240, 75+i*27);
+                Text(pixels, PanelWidth, PanelHeight, bag.Count(item).ToString(), 374, 75+i*27);
             }
-            Text(pixels, PanelWidth, PanelHeight, "MAQUETTE - AUCUN OBJET", 12, 300);
+            Text(pixels, PanelWidth, PanelHeight, $"OUTIL {bag.MainIntegrity} BOUCLIER {bag.ShieldIntegrity}", 12, 267);
+            Text(pixels, PanelWidth, PanelHeight, "TETE TORSE JAMBES PIEDS VIDES", 12, 290);
+            Text(pixels, PanelWidth, PanelHeight, "ENTREE EQUIPER U RETIRER", 12, 315);
+            Text(pixels, PanelWidth, PanelHeight, "D DEPOSER - 1 A 7 CHOISIR", 12, 337);
+            Text(pixels, PanelWidth, PanelHeight, "H BANDAGE HORS INVENTAIRE", 12, 360);
         }
         return pixels;
     }

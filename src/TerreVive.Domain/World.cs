@@ -24,11 +24,13 @@ public sealed class World
     private readonly int explorationRadius;
     private readonly Dictionary<int, GridPosition> characters = new();
     private readonly HashSet<GridPosition> occupied = new();
+    private readonly Dictionary<GridPosition, List<PhysicalItem>> ground = new();
+    private GridPosition lastPlayerPosition;
 
     public int Width { get; }
     public int Height { get; }
     public int GeneratedCellCount => terrain?.Count ?? Width * Height;
-    public GridPosition Position => characters[PlayerId];
+    public GridPosition Position => characters.GetValueOrDefault(PlayerId,lastPlayerPosition);
     public IReadOnlyDictionary<int, GridPosition> Characters { get; }
 
     public World(int width, int height, GridPosition start, IEnumerable<GridPosition>? blocked = null)
@@ -40,6 +42,7 @@ public sealed class World
         Characters = new ReadOnlyDictionary<int, GridPosition>(characters);
         if (!IsFree(start)) throw new ArgumentException("Invalid start", nameof(start));
         characters.Add(PlayerId, start);
+        lastPlayerPosition = start;
         occupied.Add(start);
     }
 
@@ -130,7 +133,68 @@ public sealed class World
         occupied.Remove(from);
         occupied.Add(to);
         characters[id] = to;
+        if (id == PlayerId) lastPlayerPosition = to;
         RevealAfterMove(to, direction);
         return true;
+    }
+    public bool IsAdjacent(int id, GridPosition target, bool diagonal = false)
+    {
+        if (!characters.TryGetValue(id,out var from) || from.Z != target.Z) return false;
+        int dx = Math.Abs(from.X-target.X), dy = Math.Abs(from.Y-target.Y);
+        return diagonal ? Math.Max(dx,dy) == 1 : dx+dy == 1;
+    }
+
+    public int? CharacterAt(GridPosition position)
+    {
+        if (!occupied.Contains(position)) return null;
+        foreach (var pair in characters)
+            if (pair.Value == position) return pair.Key;
+        return null;
+    }
+
+    public bool CanExtract(int id, GridPosition target, ItemKind? tool) =>
+        terrain is not null && IsAdjacent(id,target) && TryGetTerrain(target,out var type) &&
+        (type == TerrainType.Forest && tool == ItemKind.Axe || type == TerrainType.Rock && tool == ItemKind.Pickaxe);
+
+    public bool TryExtract(int id, GridPosition target, Inventory bag)
+    {
+        if (!CanExtract(id,target,bag.MainHand) || bag.MainIntegrity == 0) return false;
+        TryGetTerrain(target,out var type);
+        var item = type == TerrainType.Forest ? ItemKind.Wood : ItemKind.Stone;
+        if (!bag.TryAdd(item)) return false;
+        terrain!.ReplaceWithGrass(target);
+        bag.WearMain();
+        return true;
+    }
+
+    public bool HasGroundItems(GridPosition position) => ground.ContainsKey(position);
+    private void Place(GridPosition position, PhysicalItem item)
+    {
+        if (!ground.TryGetValue(position,out var pile)) ground[position] = pile = new();
+        pile.Add(item);
+    }
+    public bool TryDrop(int id, Inventory bag, ItemKind item)
+    {
+        if (!characters.TryGetValue(id,out var position) || !bag.TryTake(item,out var physical)) return false;
+        Place(position,physical);
+        return true;
+    }
+    public bool TryPickup(int id, Inventory bag)
+    {
+        if (!characters.TryGetValue(id,out var position) || !ground.TryGetValue(position,out var pile)) return false;
+        for (int i=0;i<pile.Count;i++)
+        {
+            if (!bag.TryAdd(pile[i])) continue;
+            pile.RemoveAt(i);
+            if (pile.Count == 0) ground.Remove(position);
+            return true;
+        }
+        return false;
+    }
+    public void RemoveDead(int id, Inventory bag)
+    {
+        if (!characters.Remove(id,out var position)) return;
+        occupied.Remove(position);
+        foreach (var entry in bag.Drain()) Place(position,entry);
     }
 }

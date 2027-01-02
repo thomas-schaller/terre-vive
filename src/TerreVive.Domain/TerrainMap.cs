@@ -59,6 +59,8 @@ public sealed class TerrainMap
         throw new InvalidOperationException("Invalid terrain weights");
     }
 
+    internal void ReplaceWithGrass(GridPosition position) => cells[position] = TerrainType.Grass;
+
     internal void SeedGrass(GridPosition position) => cells.TryAdd(position, TerrainType.Grass);
 
     internal void EnsureRectangle(int left, int top, int right, int bottom, int z)

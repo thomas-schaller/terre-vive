@@ -14,17 +14,21 @@ public sealed class PrototypeSession
     private readonly TickScheduler scheduler = new();
     private readonly Random random;
     private readonly Dictionary<int, Queue<Direction>> paths = new();
-    private readonly Dictionary<int, (GridPosition From, long Tick)> movements = new();
+    private readonly Dictionary<int, (GridPosition From, long Tick, int Duration)> movements = new();
     private readonly int npcCount;
     private readonly int movementPeriod;
     private Direction? input;
     private double pendingTicks;
 
     public World World { get; }
+    public Gameplay Gameplay { get; }
+    public bool IsRunning { get; set; }
+    public bool PlayerDead => !Gameplay.Actor(World.PlayerId).IsAlive;
+    public string Message { get; private set; } = "EXPLORER";
     public long TickCount => scheduler.TickCount;
     private bool manualPause;
     public PrototypeScreen Screen { get; private set; }
-    public bool IsPaused { get => manualPause || Screen != PrototypeScreen.None; set => manualPause = value; }
+    public bool IsPaused { get => manualPause || Screen != PrototypeScreen.None || PlayerDead; set => manualPause = value; }
     public int VirtualSecondsOfDay => (int)((TickCount % 86400 + 7 * 3600) % 86400);
 
     public void ToggleScreen(PrototypeScreen screen)
@@ -58,9 +62,39 @@ public sealed class PrototypeSession
             npcCount <= 5000 ? 224 : 320;
         World = new World(new GridPosition(8, 8, 0), seed, size);
         SpawnNpcs();
+        Gameplay = new(World);
+        var playerBag = Gameplay.Actor(0).Inventory;
+        foreach (var item in new[] { ItemKind.Axe, ItemKind.Pickaxe, ItemKind.Sword, ItemKind.Shield, ItemKind.Bandage })
+            playerBag.TryAdd(item);
+        playerBag.TryEquip(ItemKind.Axe);
+        playerBag.TryEquip(ItemKind.Shield);
+        for (int id = 1; id <= npcCount; id++)
+        {
+            if (id % 4 != 0) continue;
+            var bag = Gameplay.Actor(id).Inventory;
+            bag.TryAdd(ItemKind.Axe); bag.TryEquip(ItemKind.Axe);
+        }
+        scheduler.Register(1, Gameplay.Tick);
+        scheduler.Register(6, _ => Recover(0));
+        for (int phase = 0; phase < Math.Min(npcCount,6); phase++)
+        {
+            int group = phase;
+            scheduler.Register(6, _ => { for (int id = group+1; id <= npcCount; id += 6) Recover(id); },group);
+        }
+        for (int phase = 0; phase < Math.Min(npcCount,600); phase++)
+        {
+            int group = phase;
+            scheduler.Register(600, _ => { for (int id = group+1; id <= npcCount; id += 600)
+                Gameplay.Actor(id).UpdateEnergy(Daylight.IsDay(VirtualSecondsOfDay)); },group);
+        }
 
         // Movement has a stable order: player, then NPCs by identifier.
         scheduler.Register(movementPeriod, MoveCharacters);
+        if (movementPeriod > 1) scheduler.Register(Math.Max(1,movementPeriod/2), tick =>
+        {
+            if (tick % movementPeriod != 0 && IsRunning && input is Direction direction &&
+                Gameplay.Actor(0).Stamina >= 3 && Move(0,direction,tick)) Gameplay.Actor(0).TrySpend(3);
+        });
         // Spread decisions across ticks, one group per phase.
         for (int phase = 0; phase < Math.Min(npcCount, decisionPeriod); phase++)
         {
@@ -122,9 +156,11 @@ public sealed class PrototypeSession
 
     private void MoveCharacters(long tick)
     {
-        if (input is Direction direction) Move(World.PlayerId, direction, tick);
+        if (input is Direction direction && Move(World.PlayerId, direction, tick) && IsRunning && Gameplay.Actor(0).Stamina >= 3)
+            Gameplay.Actor(0).TrySpend(3);
         for (int id = 1; id <= npcCount; id++)
         {
+            if (!Gameplay.CanMove(id)) continue;
             var path = paths[id];
             if (path.Count == 0) continue;
             if (Move(id, path.Peek(), tick)) path.Dequeue();
@@ -134,9 +170,9 @@ public sealed class PrototypeSession
 
     private bool Move(int id, Direction direction, long tick)
     {
-        var from = World.Characters[id];
+        if (!Gameplay.CanMove(id) || !World.Characters.TryGetValue(id,out var from)) return false;
         if (!World.TryMove(id, direction)) return false;
-        movements[id] = (from, tick);
+        movements[id] = (from, tick, id == 0 && IsRunning && Gameplay.Actor(0).Stamina >= 3 ? Math.Max(1,movementPeriod/2) : movementPeriod);
         return true;
     }
 
@@ -144,8 +180,31 @@ public sealed class PrototypeSession
     {
         for (int id = group + 1; id <= npcCount; id += period)
         {
+            if (!World.Characters.TryGetValue(id,out var from)) continue;
+            var intent = Gameplay.IntentFor(id);
+            if (intent is NpcIntent.Sleep or NpcIntent.Rest || !Gameplay.CanMove(id)) { paths[id].Clear(); continue; }
+            if (intent == NpcIntent.Defend && Gameplay.Actor(id).ThreatId is int threat && World.Characters.TryGetValue(threat,out var enemy))
+            {
+                paths[id].Clear();
+                if (World.IsAdjacent(id,enemy,true)) Gameplay.TryAttack(id,enemy,TickCount);
+                else
+                {
+                    foreach (var direction in Enum.GetValues<Direction>())
+                    {
+                        var pursuit = Pathfinder.Find(World,id,enemy.Step(direction),maxExpanded:128);
+                        if (pursuit is { Length: > 0 }) { paths[id] = new(pursuit); break; }
+                    }
+                }
+                continue;
+            }
             if (paths[id].Count > 0) continue;
-            var from = World.Characters[id];
+            if (intent == NpcIntent.Gather)
+            {
+                bool started = false;
+                foreach (var direction in Enum.GetValues<Direction>())
+                    if (Gameplay.TryExtract(id,from.Step(direction),TickCount)) { started = true; break; }
+                if (started) continue;
+            }
             var goal = new GridPosition(
                 from.X + random.Next(-8, 9),
                 from.Y + random.Next(-8, 9), 0);
@@ -154,12 +213,34 @@ public sealed class PrototypeSession
         }
     }
 
+    private void Recover(int id)
+    {
+        if (id == 0 && IsRunning && input is not null && Gameplay.Actor(0).Stamina >= 3) return;
+        if (Gameplay.CurrentActivity(id) != Activity.Attack && !Gameplay.IsGuarding(id))
+            Gameplay.Actor(id).Recover(1);
+    }
+
+    private bool Command(bool success,string accepted,string rejected)
+    {
+        Message = success ? accepted : rejected;
+        return success;
+    }
+
+    public bool TryAttack(GridPosition target) => !IsPaused && Command(Gameplay.TryAttack(0,target,TickCount),"ATTAQUE","ATTAQUE IMPOSSIBLE");
+    public bool TryExtract(GridPosition target) => !IsPaused && Command(Gameplay.TryExtract(0,target,TickCount),"EXTRACTION","OUTIL OU CIBLE");
+    public bool TryBandage() => !IsPaused && Command(Gameplay.TryBandage(0,TickCount),"SOIN EN COURS","SOIN IMPOSSIBLE");
+    public bool TryPickup() => !IsPaused && Gameplay.CanMove(0) && Command(World.TryPickup(0,Gameplay.Actor(0).Inventory),"OBJET RAMASSE","RIEN OU SAC PLEIN");
+    public bool TryDrop(ItemKind item) => !PlayerDead && Gameplay.CanMove(0) &&
+        Command(World.TryDrop(0,Gameplay.Actor(0).Inventory,item),"OBJET DEPOSE","DEPOT IMPOSSIBLE");
+    public bool TryEquip(ItemKind? item) => !PlayerDead && Command(Gameplay.TryEquip(0,item,TickCount),"EQUIPER - FERMER","EQUIPEMENT IMPOSSIBLE");
+    public bool SetGuard(GridPosition target,bool active) => Gameplay.SetGuard(0,target,active && !IsPaused);
+
     // Presentation-only coordinates, in cells; logical occupancy remains discrete.
     public (float X, float Y) VisualPosition(int id)
     {
-        var to = World.Characters[id];
+        var to = World.Characters.TryGetValue(id,out var position) ? position : World.Position;
         if (!movements.TryGetValue(id, out var move)) return (to.X, to.Y);
-        var progress = (float)Math.Clamp((TickCount - move.Tick + pendingTicks) / movementPeriod, 0, 1);
+        var progress = (float)Math.Clamp((TickCount - move.Tick + pendingTicks) / move.Duration, 0, 1);
         return (move.From.X + (to.X - move.From.X) * progress,
                 move.From.Y + (to.Y - move.From.Y) * progress);
     }
@@ -172,7 +253,7 @@ public sealed class PrototypeSession
             to.X < movement.From.X ? Direction.West :
             to.Y < movement.From.Y ? Direction.North : Direction.South;
         var elapsed = TickCount - movement.Tick + pendingTicks;
-        int frame = elapsed >= movementPeriod ? 0 : 1 + (int)(elapsed * 3 / movementPeriod);
+        int frame = elapsed >= movement.Duration ? 0 : 1 + (int)(elapsed * 3 / movement.Duration);
         return (direction, frame);
     }
 }

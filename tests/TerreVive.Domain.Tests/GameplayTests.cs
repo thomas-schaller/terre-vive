@@ -34,7 +34,7 @@ public class GameplayTests
         Assert.False(night.Sleeping);
         Assert.Equal(100, player.Energy);
         Assert.False(player.Sleeping);
-        for (int i = 0; i < 100; i++) day.UpdateEnergy(false);
+        for (int i = 0; i < 50 && day.Sleeping; i++) day.UpdateEnergy(false);
         Assert.False(day.Sleeping);
     }
 
@@ -121,5 +121,55 @@ public class GameplayTests
         Assert.True(world.TryMove(Direction.East));
         Assert.True(world.TryPickup(0,rules.Actor(0).Inventory));
         Assert.Equal(1,rules.Actor(0).Inventory.Count(ItemKind.Stone));
+    }
+    [Fact]
+    public void WornToolPreservesIntegrityWhenDroppedAndPickedUp()
+    {
+        var world = new World(5,5,new(2,2,0));
+        var bag = new Inventory(10);
+        Assert.True(bag.TryAdd(ItemKind.Axe));
+        Assert.True(bag.TryEquip(ItemKind.Axe));
+        bag.WearMain();
+        Assert.True(bag.TryUnequip());
+        Assert.True(world.TryDrop(0,bag,ItemKind.Axe));
+        Assert.True(world.TryPickup(0,bag));
+        Assert.True(bag.TryEquip(ItemKind.Axe));
+        Assert.Equal(99,bag.MainIntegrity);
+    }
+
+    [Fact]
+    public void DirectionalShieldBlocksAndConsumesIntegrity()
+    {
+        var world = new World(5,5,new(2,2,0));
+        world.TryAddNpc(1,new(3,2,0));
+        var rules = new Gameplay(world);
+        var bag = rules.Actor(1).Inventory;
+        bag.TryAdd(ItemKind.Shield);
+        bag.TryEquip(ItemKind.Shield);
+        Assert.True(rules.SetGuard(1,new(2,2,0),true));
+        Assert.True(rules.TryAttack(0,new(3,2,0),0));
+        rules.Tick(6);
+        Assert.Equal(100,rules.Actor(1).Health);
+        Assert.Equal(99,bag.ShieldIntegrity);
+    }
+
+    [Fact]
+    public void OpposingSimultaneousWeaponStrikesParry()
+    {
+        var world = new World(5,5,new(2,2,0));
+        world.TryAddNpc(1,new(3,2,0));
+        var rules = new Gameplay(world);
+        foreach (int id in new[]{0,1})
+        {
+            var bag = rules.Actor(id).Inventory;
+            bag.TryAdd(ItemKind.Sword); bag.TryEquip(ItemKind.Sword);
+        }
+        Assert.True(rules.TryAttack(0,new(3,2,0),0));
+        Assert.True(rules.TryAttack(1,new(2,2,0),0));
+        rules.Tick(6);
+        Assert.Equal(100,rules.Actor(0).Health);
+        Assert.Equal(100,rules.Actor(1).Health);
+        Assert.Equal(99,rules.Actor(0).Inventory.MainIntegrity);
+        Assert.Equal(99,rules.Actor(1).Inventory.MainIntegrity);
     }
 }

@@ -55,7 +55,7 @@ public static class DiagnosticPanel
         if (session.IsPaused) Right(pixels, "PAUSE", Margin, 240, 198, 108);
         Row(1, "FPS", Format(sample.FramesPerSecond, "0.0"));
         Row(2, "HEURE VIRTUELLE", session.VirtualTime);
-        Row(3, "PNJ", (session.World.Characters.Count - 1).ToString(CultureInfo.InvariantCulture));
+        Row(3, "PNJ", (session.World.Characters.Count - (session.PlayerDead ? 0 : 1)).ToString(CultureInfo.InvariantCulture));
         Row(4, "TICKS/S", Format(sample.TicksPerSecond, "0.0"));
         Row(5, "TICK", session.TickCount.ToString(CultureInfo.InvariantCulture));
         Row(6, "MOYENNE (MS)", Cost(sample.MeanTickMilliseconds));

@@ -40,3 +40,7 @@ Les jalons [P1](docs/architecture/prototype-p1.md), [P3](docs/architecture/proto
 ## Benchmarks
 
 Voir [résultats P6](docs/architecture/resultats-p6/README.md) et [benchmark actif](docs/architecture/benchmark-regression.md). Lancer `bash scripts/benchmark.sh` sur Ubuntu ; les résultats restent dans `benchmark-results/`. Godot n'est plus nécessaire.
+
+## Tranche jouable P7–P11
+
+Voir [fonctionnalités, commandes et recette](docs/architecture/prototype-p7-p11.md). Les paramètres chiffrés sont provisoires. Les jalons P12 (sauvegarde) et P13 (communautés) restent à réaliser.

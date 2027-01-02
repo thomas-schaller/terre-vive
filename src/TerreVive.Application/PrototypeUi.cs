@@ -35,7 +35,7 @@ public static class PrototypeUi
             var intent = session.Gameplay.IntentFor(id) switch
             {
                 NpcIntent.Sleep => "SOMMEIL", NpcIntent.Defend => "DEFENSE", NpcIntent.Gather => "COLLECTE",
-                NpcIntent.Rest => "REPOS", _ => "EXPLORATION"
+                NpcIntent.Rest => "REPOS", NpcIntent.Flee => "FUITE", _ => "EXPLORATION"
             };
             Text(pixels,HudWidth,HudHeight,$"PNJ {id} {intent}",12,145);
             Text(pixels,HudWidth,HudHeight,$"S {npc.Health} E {npc.Stamina} F {npc.Energy}",12,163);

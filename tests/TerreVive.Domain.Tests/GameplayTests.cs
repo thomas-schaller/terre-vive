@@ -219,4 +219,16 @@ public class GameplayTests
         Assert.Equal(70,actor.Health);
         Assert.Equal(0,actor.Inventory.Count(ItemKind.Bandage));
     }
+    [Fact]
+    public void WoundedNpcPrioritisesFleeingOverRetaliation()
+    {
+        var world = new World(5,5,new(2,2,0));
+        world.TryAddNpc(1,new(3,2,0));
+        var rules = new Gameplay(world);
+        var actor = rules.Actor(1);
+        actor.ThreatId = 0;
+        Assert.Equal(NpcIntent.Defend,rules.IntentFor(1));
+        actor.Damage(75);
+        Assert.Equal(NpcIntent.Flee,rules.IntentFor(1));
+    }
 }

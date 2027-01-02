@@ -216,3 +216,7 @@ La simulation repose sur des ticks à pas de temps fixe, indépendants de la fr�
 
 ## Étude technologique ouverte
 L'étude comparative P0–P6 est terminée. C# et MonoGame sont validés le 2 janvier 2027 ; voir ADR-0008 et les rapports P6. Le prototype Godot reste disponible sur archive/godot-p6.
+
+## Jalons fonctionnels après P6
+
+P7–P11 validés pour implémentation : [première tranche jouable et recette](architecture/prototype-p7-p11.md). P12 sauvegarde et P13 communautés restent à réaliser. Le document de tranche distingue les règles expérimentales et fonctionnalités à compléter.

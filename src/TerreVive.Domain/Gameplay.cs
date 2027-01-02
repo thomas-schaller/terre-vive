@@ -1,6 +1,6 @@
 namespace TerreVive.Domain;
 
-public enum NpcIntent { Explore, Sleep, Defend, Gather, Rest }
+public enum NpcIntent { Explore, Sleep, Defend, Gather, Rest, Flee }
 public enum ActorActivity { Attack, Extract, Bandage, Equip }
 
 public sealed class Gameplay
@@ -66,7 +66,8 @@ public sealed class Gameplay
     {
         var actor = Actor(id);
         if (actor.Sleeping) return NpcIntent.Sleep;
-        if (actor.ThreatId is int threat && world.Characters.ContainsKey(threat)) return NpcIntent.Defend;
+        if (actor.ThreatId is int threat && world.Characters.ContainsKey(threat))
+            return actor.Health <= 25 ? NpcIntent.Flee : NpcIntent.Defend;
         if (actor.Stamina < 10) return NpcIntent.Rest;
         if (actor.Inventory.MainHand is ItemKind.Axe or ItemKind.Pickaxe && actor.Inventory.MainIntegrity > 0 &&
             actor.Inventory.Weight < actor.Inventory.Capacity) return NpcIntent.Gather;

@@ -11,7 +11,7 @@ public sealed class ActorState(bool npc, bool nocturnal)
     public bool IsAlive => Health > 0;
     public Inventory Inventory { get; } = new(20);
     public int? ThreatId { get; set; }
-    public void Damage(int amount) { if (amount > 0) Health = Math.Max(0, Health - amount); }
+    public void Damage(int amount) { if (amount > 0) { Health = Math.Max(0, Health - amount); Sleeping = false; } }
     public void Heal(int amount) { if (IsAlive && amount > 0) Health = (int)Math.Min(100L, (long)Health + amount); }
     public bool TrySpend(int amount)
     {

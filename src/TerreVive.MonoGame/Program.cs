@@ -235,7 +235,7 @@ public sealed class PrototypeGame : Game
             diagnosticTexture.SetData(DiagnosticPanel.Render(session, sample, Environment.WorkingSet));
             var mouse = Mouse.GetState();
             var hovered = new GridPosition((int)Math.Floor((mouse.X-offset.X)/Cell), (int)Math.Floor((mouse.Y-offset.Y)/Cell),0);
-            hudTexture.SetData(PrototypeUi.RenderHud(session,session.World.CharacterAt(hovered)));
+            hudTexture.SetData(PrototypeUi.RenderHud(session,benchmark is null ? session.World.CharacterAt(hovered) : null));
         }
         if ((session.Screen != displayedScreen || inventoryDirty) && session.Screen != PrototypeScreen.None)
             panelTexture.SetData(PrototypeUi.RenderPanel(session.Screen, session,selectedItem));

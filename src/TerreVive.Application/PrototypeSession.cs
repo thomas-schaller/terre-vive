@@ -15,6 +15,7 @@ public sealed class PrototypeSession
     private readonly Random random;
     private readonly Dictionary<int, Queue<Direction>> paths = new();
     private readonly Dictionary<int, (GridPosition From, long Tick, int Duration)> movements = new();
+    private readonly Dictionary<int,long> nextMovement = new();
     private readonly int npcCount;
     private readonly int movementPeriod;
     private Direction? input;
@@ -93,7 +94,7 @@ public sealed class PrototypeSession
         if (movementPeriod > 1) scheduler.Register(Math.Max(1,movementPeriod/2), tick =>
         {
             if (tick % movementPeriod != 0 && IsRunning && input is Direction direction &&
-                Gameplay.Actor(0).Stamina >= 3 && Move(0,direction,tick)) Gameplay.Actor(0).TrySpend(3);
+                Gameplay.Actor(0).Stamina >= RunCost && Move(0,direction,tick)) Gameplay.Actor(0).TrySpend(RunCost);
         });
         // Spread decisions across ticks, one group per phase.
         for (int phase = 0; phase < Math.Min(npcCount, decisionPeriod); phase++)
@@ -156,11 +157,11 @@ public sealed class PrototypeSession
 
     private void MoveCharacters(long tick)
     {
-        if (input is Direction direction && Move(World.PlayerId, direction, tick) && IsRunning && Gameplay.Actor(0).Stamina >= 3)
-            Gameplay.Actor(0).TrySpend(3);
+        if (input is Direction direction && Move(World.PlayerId, direction, tick) && IsRunning && Gameplay.Actor(0).Stamina >= RunCost)
+            Gameplay.Actor(0).TrySpend(RunCost);
         for (int id = 1; id <= npcCount; id++)
         {
-            if (!Gameplay.CanMove(id)) continue;
+            if (!Gameplay.CanMove(id) || tick < nextMovement.GetValueOrDefault(id)) continue;
             var path = paths[id];
             if (path.Count == 0) continue;
             if (Move(id, path.Peek(), tick)) path.Dequeue();
@@ -170,9 +171,13 @@ public sealed class PrototypeSession
 
     private bool Move(int id, Direction direction, long tick)
     {
-        if (!Gameplay.CanMove(id) || !World.Characters.TryGetValue(id,out var from)) return false;
+        if (!Gameplay.CanMove(id) || tick < nextMovement.GetValueOrDefault(id) || !World.Characters.TryGetValue(id,out var from)) return false;
         if (!World.TryMove(id, direction)) return false;
-        movements[id] = (from, tick, id == 0 && IsRunning && Gameplay.Actor(0).Stamina >= 3 ? Math.Max(1,movementPeriod/2) : movementPeriod);
+        var bag = Gameplay.Actor(id).Inventory;
+        int duration = id == 0 && IsRunning && Gameplay.Actor(0).Stamina >= RunCost ? Math.Max(1,movementPeriod/2) : movementPeriod;
+        if (bag.Weight * 5 >= bag.Capacity * 4) duration += Math.Max(1,duration/2);
+        nextMovement[id] = tick + duration;
+        movements[id] = (from, tick, duration);
         return true;
     }
 
@@ -183,6 +188,21 @@ public sealed class PrototypeSession
             if (!World.Characters.TryGetValue(id,out var from)) continue;
             var intent = Gameplay.IntentFor(id);
             if (intent is NpcIntent.Sleep or NpcIntent.Rest || !Gameplay.CanMove(id)) { paths[id].Clear(); continue; }
+            if (intent == NpcIntent.Flee && Gameplay.Actor(id).ThreatId is int danger && World.Characters.TryGetValue(danger,out var hazard))
+            {
+                if (paths[id].Count > 0) continue;
+                var escape = from with { X = from.X+Math.Sign(from.X-hazard.X)*4, Y = from.Y+Math.Sign(from.Y-hazard.Y)*4 };
+                var route = Pathfinder.Find(World,id,escape,maxExpanded:128);
+                if (route is { Length: > 0 }) paths[id] = new(route);
+                else
+                {
+                    int Distance(GridPosition p) => Math.Abs(p.X-hazard.X)+Math.Abs(p.Y-hazard.Y);
+                    foreach (var direction in Enum.GetValues<Direction>())
+                        if (World.IsFree(from.Step(direction)) && Distance(from.Step(direction)) > Distance(from))
+                        { paths[id].Enqueue(direction); break; }
+                }
+                continue;
+            }
             if (intent == NpcIntent.Defend && Gameplay.Actor(id).ThreatId is int threat && World.Characters.TryGetValue(threat,out var enemy))
             {
                 paths[id].Clear();
@@ -213,9 +233,11 @@ public sealed class PrototypeSession
         }
     }
 
+    private int RunCost => 3 + Gameplay.Actor(0).Inventory.Weight / 10;
+
     private void Recover(int id)
     {
-        if (id == 0 && IsRunning && input is not null && Gameplay.Actor(0).Stamina >= 3) return;
+        if (id == 0 && IsRunning && input is not null && Gameplay.Actor(0).Stamina >= RunCost) return;
         if (Gameplay.CurrentActivity(id) != ActorActivity.Attack && !Gameplay.IsGuarding(id))
             Gameplay.Actor(id).Recover(1);
     }

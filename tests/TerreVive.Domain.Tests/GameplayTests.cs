@@ -1,0 +1,125 @@
+using TerreVive.Domain;
+using Xunit;
+
+namespace TerreVive.Domain.Tests;
+
+public class GameplayTests
+{
+    [Fact]
+    public void HealthDoesNotRegenerateAndStaminaIsBounded()
+    {
+        var actor = new ActorState(false, false);
+        actor.Damage(35);
+        Assert.True(actor.TrySpend(80));
+        Assert.False(actor.TrySpend(21));
+        actor.Recover(200);
+        Assert.Equal(65, actor.Health);
+        Assert.Equal(100, actor.Stamina);
+        Assert.Equal(20, actor.Inventory.Capacity);
+    }
+
+    [Fact]
+    public void OnlyNpcsNeedSleepAndChronotypeMatters()
+    {
+        var day = new ActorState(true, false);
+        var night = new ActorState(true, true);
+        var player = new ActorState(false, false);
+        for (int i = 0; i < 80; i++)
+        {
+            day.UpdateEnergy(false);
+            night.UpdateEnergy(false);
+            player.UpdateEnergy(false);
+        }
+        Assert.True(day.Sleeping);
+        Assert.False(night.Sleeping);
+        Assert.Equal(100, player.Energy);
+        Assert.False(player.Sleeping);
+        for (int i = 0; i < 100; i++) day.UpdateEnergy(false);
+        Assert.False(day.Sleeping);
+    }
+
+    [Fact]
+    public void InventoryCapacityAndEquipmentArePhysical()
+    {
+        var bag = new Inventory(5);
+        Assert.True(bag.TryAdd(ItemKind.Axe));
+        Assert.True(bag.TryEquip(ItemKind.Axe));
+        Assert.Equal(2, bag.Weight);
+        Assert.False(bag.TryAdd(ItemKind.Stone, 2));
+        Assert.True(bag.TryAdd(ItemKind.Wood, 3));
+        Assert.Equal(5, bag.Weight);
+        Assert.False(bag.TryRemove(ItemKind.Axe));
+        Assert.True(bag.TryUnequip());
+        Assert.True(bag.TryRemove(ItemKind.Axe));
+    }
+
+    [Fact]
+    public void ExtractionRequiresCorrectToolAndTransitionsTerrainOnlyOnce()
+    {
+        var world = new World(new GridPosition(8, 8, 0), 42,
+            settings: new TerrainGenerationSettings(0, 100, 0, 0, 0));
+        var target = new GridPosition(11, 8, 0);
+        Assert.True(world.TryMove(Direction.East));
+        Assert.True(world.TryMove(Direction.East));
+        var actor = new ActorState(false,false);
+        Assert.False(world.CanExtract(0, target, actor.Inventory.MainHand));
+        Assert.True(actor.Inventory.TryAdd(ItemKind.Axe));
+        Assert.True(actor.Inventory.TryEquip(ItemKind.Axe));
+        Assert.True(world.CanExtract(0,target,actor.Inventory.MainHand));
+        Assert.True(world.TryExtract(0,target,actor.Inventory));
+        Assert.Equal(1, actor.Inventory.Count(ItemKind.Wood));
+        Assert.False(world.TryExtract(0,target,actor.Inventory));
+        Assert.True(world.TryGetTerrain(target,out var terrain));
+        Assert.Equal(TerrainType.Grass,terrain);
+    }
+
+    [Fact]
+    public void GroundTransferDoesNotDuplicateAndDoesNotBlockMovement()
+    {
+        var world = new World(5,5,new(2,2,0));
+        var bag = new Inventory(5);
+        Assert.True(bag.TryAdd(ItemKind.Wood,2));
+        Assert.True(world.TryDrop(0,bag,ItemKind.Wood));
+        Assert.Equal(1,bag.Count(ItemKind.Wood));
+        Assert.True(world.TryMove(Direction.East));
+        Assert.True(world.IsFree(new(2,2,0)));
+        Assert.True(world.TryMove(Direction.West));
+        Assert.True(world.TryPickup(0,bag));
+        Assert.Equal(2,bag.Count(ItemKind.Wood));
+        Assert.False(world.TryPickup(0,bag));
+    }
+
+    [Fact]
+    public void AttackHasWindupRecoveryAndDeterministicDamage()
+    {
+        var world = new World(5,5,new(2,2,0));
+        Assert.True(world.TryAddNpc(1,new(3,3,0)));
+        var rules = new Gameplay(world);
+        Assert.True(rules.TryAttack(0,new(3,3,0),0));
+        Assert.False(rules.CanMove(0));
+        rules.Tick(5);
+        Assert.Equal(100,rules.Actor(1).Health);
+        rules.Tick(6);
+        Assert.Equal(90,rules.Actor(1).Health);
+        rules.Tick(12);
+        Assert.Equal(90,rules.Actor(1).Health);
+        Assert.True(rules.CanMove(0));
+    }
+
+    [Fact]
+    public void LethalDamageLeavesLootAndFreesCell()
+    {
+        var world = new World(5,5,new(2,2,0));
+        Assert.True(world.TryAddNpc(1,new(3,2,0)));
+        var rules = new Gameplay(world);
+        rules.Actor(1).Damage(90);
+        Assert.True(rules.Actor(1).Inventory.TryAdd(ItemKind.Stone));
+        Assert.True(rules.TryAttack(0,new(3,2,0),0));
+        rules.Tick(6);
+        Assert.False(world.Characters.ContainsKey(1));
+        Assert.True(world.IsFree(new(3,2,0)));
+        Assert.True(world.TryMove(Direction.East));
+        Assert.True(world.TryPickup(0,rules.Actor(0).Inventory));
+        Assert.Equal(1,rules.Actor(0).Inventory.Count(ItemKind.Stone));
+    }
+}

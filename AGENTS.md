@@ -208,3 +208,7 @@ L'étude comparative P0–P6 est terminée. C# et MonoGame sont validés le 2 ja
 
 ## Prototype comparatif — initialisation validée
 Sur implementation, suivre [le plan P0–P6](docs/architecture/initialisation-prototype.md). C# expérimental, xUnit, NSubstitute, TDD strict Red–Green–Refactor, dépendances centralisées. Ne pas implémenter de règles métier avant leur test. MonoGame est l'unique adaptateur graphique actif ; le domaine et l'application restent indépendants du moteur. Conserver le benchmark headless.
+
+
+## Représentation du sommeil — décision validée
+Conserver strictement la couleur de faction du PNJ éveillé ou endormi, sans désaturation ni teinte grise ; utiliser une posture allongée distincte et un indicateur Zzz animé visible de jour comme de nuit. L'éclairage ambiant reste commun ; aucun changement d'occupation de case ni de règles de sommeil. Les états transitoires (menace, sommeil) ne doivent pas remplacer la couleur de faction.

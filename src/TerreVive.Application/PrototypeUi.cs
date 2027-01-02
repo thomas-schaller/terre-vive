@@ -6,13 +6,13 @@ namespace TerreVive.Application;
 public static class PrototypeUi
 {
     public const int HudWidth = 360;
-    public const int HudHeight = 144;
+    public const int HudHeight = 180;
     public const int PanelWidth = 440;
     public const int PanelHeight = 390;
     public static readonly string[] EquipmentSlots =
         ["TETE", "TORSE", "JAMBES", "PIEDS", "MAIN PRINCIPALE", "MAIN SECONDAIRE"];
 
-    public static byte[] RenderHud(PrototypeSession session)
+    public static byte[] RenderHud(PrototypeSession session, int? inspected = null)
     {
         var pixels = Background(HudWidth, HudHeight);
         var actor = session.Gameplay.Actor(0);
@@ -29,6 +29,18 @@ public static class PrototypeUi
         Text(pixels, HudWidth, HudHeight, "I INVENTAIRE", 180, 84);
         Text(pixels, HudWidth, HudHeight, "E EXTRAIRE F ATTAQUER", 12, 112);
         Text(pixels, HudWidth, HudHeight, "G RAMASSER B BOUCLIER", 12, 128);
+        if (inspected is int id && id != 0 && session.World.Characters.ContainsKey(id))
+        {
+            var npc = session.Gameplay.Actor(id);
+            var intent = session.Gameplay.IntentFor(id) switch
+            {
+                NpcIntent.Sleep => "SOMMEIL", NpcIntent.Defend => "DEFENSE", NpcIntent.Gather => "COLLECTE",
+                NpcIntent.Rest => "REPOS", _ => "EXPLORATION"
+            };
+            Text(pixels,HudWidth,HudHeight,$"PNJ {id} {intent}",12,145);
+            Text(pixels,HudWidth,HudHeight,$"S {npc.Health} E {npc.Stamina} F {npc.Energy}",12,163);
+        }
+        else Text(pixels,HudWidth,HudHeight,"SHIFT COURSE H SOIN",12,150);
         return pixels;
     }
 

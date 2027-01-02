@@ -1,7 +1,7 @@
 namespace TerreVive.Domain;
 
 public enum NpcIntent { Explore, Sleep, Defend, Gather, Rest }
-public enum Activity { Attack, Extract, Bandage, Equip }
+public enum ActorActivity { Attack, Extract, Bandage, Equip }
 
 public sealed class Gameplay
 {
@@ -9,7 +9,7 @@ public sealed class Gameplay
     private readonly Dictionary<int,ActorState> actors = new();
     private readonly Dictionary<int,ActionState> actions = new();
     private readonly Dictionary<int,GridPosition> guards = new();
-    private sealed record ActionState(Activity Type, GridPosition Target, long Impact, long End, ItemKind? Item = null, bool Resolved = false);
+    private sealed record ActionState(ActorActivity Type, GridPosition Target, long Impact, long End, ItemKind? Item = null, bool Resolved = false);
     public Gameplay(World world)
     {
         this.world = world;
@@ -19,7 +19,7 @@ public sealed class Gameplay
     public bool IsBusy(int id) => actions.ContainsKey(id);
     public bool CanMove(int id) => actors.TryGetValue(id,out var actor) && actor.IsAlive && !actor.Sleeping &&
         !actions.ContainsKey(id) && !guards.ContainsKey(id);
-    public Activity? CurrentActivity(int id) => actions.TryGetValue(id,out var state) ? state.Type : null;
+    public ActorActivity? CurrentActivity(int id) => actions.TryGetValue(id,out var state) ? state.Type : null;
     public bool IsGuarding(int id) => guards.ContainsKey(id);
     public GridPosition? ActionTarget(int id) => actions.TryGetValue(id,out var state) ? state.Target : null;
     public bool TryAttack(int id, GridPosition target, long tick)
@@ -28,7 +28,7 @@ public sealed class Gameplay
         var actor = Actor(id);
         if (actor.Inventory.MainHand is not null && actor.Inventory.MainIntegrity == 0) return false;
         if (!actor.TrySpend(8)) return false;
-        actions[id] = new(Activity.Attack,target,tick+6,tick+12);
+        actions[id] = new(ActorActivity.Attack,target,tick+6,tick+12);
         return true;
     }
     public bool TryExtract(int id,GridPosition target,long tick)
@@ -37,20 +37,20 @@ public sealed class Gameplay
         var bag = Actor(id).Inventory;
         if (!world.CanExtract(id,target,bag.MainHand) || bag.MainIntegrity == 0) return false;
         if (!Actor(id).TrySpend(6)) return false;
-        actions[id] = new(Activity.Extract,target,tick+60,tick+60);
+        actions[id] = new(ActorActivity.Extract,target,tick+60,tick+60);
         return true;
     }
     public bool TryBandage(int id,long tick)
     {
         if (!CanMove(id) || Actor(id).Health == 100 || Actor(id).Inventory.Count(ItemKind.Bandage) == 0) return false;
-        actions[id] = new(Activity.Bandage,default,tick+120,tick+120);
+        actions[id] = new(ActorActivity.Bandage,default,tick+120,tick+120);
         return true;
     }
     public bool TryEquip(int id,ItemKind? item,long tick)
     {
         if (!CanMove(id) || item is not null && (Actor(id).Inventory.Count(item.Value) == 0 ||
             item is not (ItemKind.Axe or ItemKind.Pickaxe or ItemKind.Sword or ItemKind.Shield))) return false;
-        actions[id] = new(Activity.Equip,default,tick+30,tick+30,item);
+        actions[id] = new(ActorActivity.Equip,default,tick+30,tick+30,item);
         return true;
     }
     public bool SetGuard(int id,GridPosition target,bool active)
@@ -84,12 +84,12 @@ public sealed class Gameplay
             {
                 switch (state.Type)
                 {
-                    case Activity.Attack: ResolveAttack(id,state.Target); break;
-                    case Activity.Extract: world.TryExtract(id,state.Target,Actor(id).Inventory); break;
-                    case Activity.Bandage:
+                    case ActorActivity.Attack: ResolveAttack(id,state.Target); break;
+                    case ActorActivity.Extract: world.TryExtract(id,state.Target,Actor(id).Inventory); break;
+                    case ActorActivity.Bandage:
                         if (Actor(id).Inventory.TryRemove(ItemKind.Bandage)) Actor(id).Heal(20);
                         break;
-                    case Activity.Equip:
+                    case ActorActivity.Equip:
                         if (state.Item == ItemKind.Shield && Actor(id).Inventory.ShieldEquipped) Actor(id).Inventory.UnequipShield();
                         else if (state.Item is ItemKind item) Actor(id).Inventory.TryEquip(item);
                         else Actor(id).Inventory.TryUnequip();
@@ -115,7 +115,7 @@ public sealed class Gameplay
         var defender = Actor(victim);
         if (source.Inventory.MainHand is not null && defender.Inventory.MainHand is not null &&
             defender.Inventory.MainIntegrity > 0 && actions.TryGetValue(victim,out var counter) &&
-            counter.Type == Activity.Attack && !counter.Resolved && counter.Target == world.Characters[id] &&
+            counter.Type == ActorActivity.Attack && !counter.Resolved && counter.Target == world.Characters[id] &&
             counter.Impact == actions[id].Impact)
         {
             source.Inventory.WearMain(); defender.Inventory.WearMain();

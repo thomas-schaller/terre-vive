@@ -216,7 +216,7 @@ public sealed class PrototypeSession
     private void Recover(int id)
     {
         if (id == 0 && IsRunning && input is not null && Gameplay.Actor(0).Stamina >= 3) return;
-        if (Gameplay.CurrentActivity(id) != Activity.Attack && !Gameplay.IsGuarding(id))
+        if (Gameplay.CurrentActivity(id) != ActorActivity.Attack && !Gameplay.IsGuarding(id))
             Gameplay.Actor(id).Recover(1);
     }
 

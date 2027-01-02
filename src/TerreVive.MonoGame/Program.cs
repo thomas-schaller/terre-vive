@@ -126,7 +126,13 @@ public sealed class PrototypeGame : Game
         {
             var panel = PanelPosition;
             var hud = HudPosition;
-            if (session.Screen != PrototypeScreen.None &&
+            if (session.Screen == PrototypeScreen.Inventory &&
+                new Rectangle(panel.X+12,panel.Y+70,416,7*27).Contains(mouse.Position))
+            {
+                selectedItem = (mouse.Y-panel.Y-70)/27;
+                inventoryDirty = true;
+            }
+            else if (session.Screen != PrototypeScreen.None &&
                 new Rectangle(panel.X + 300, panel.Y + 10, 128, 28).Contains(mouse.Position))
                 session.CloseScreen();
             else if (session.Screen == PrototypeScreen.None ||
@@ -209,9 +215,13 @@ public sealed class PrototypeGame : Game
             batch.Draw(sprites[(int)pose.Direction, pose.Frame],
                 new Rectangle((int)Math.Floor(p.X - 11), (int)Math.Floor(p.Y - 11), PrototypeSprite.Size, PrototypeSprite.Size),
                 new Color(lit.Red, lit.Green, lit.Blue));
+            if (actor.Inventory.MainHand is not null)
+                batch.Draw(marker,new Rectangle((int)p.X+8,(int)p.Y-2,4,10),Color.Silver);
+            if (actor.Inventory.ShieldEquipped)
+                batch.Draw(marker,new Rectangle((int)p.X-12,(int)p.Y-2,5,9),Color.SteelBlue);
             if (actor.Health < 100)
                 batch.Draw(marker,new Rectangle((int)p.X-12,(int)p.Y-16,actor.Health*24/100,3),Color.LimeGreen);
-            if (session.Gameplay.CurrentActivity(character.Key) == Activity.Attack || session.Gameplay.IsGuarding(character.Key))
+            if (session.Gameplay.CurrentActivity(character.Key) == ActorActivity.Attack || session.Gameplay.IsGuarding(character.Key))
                 batch.Draw(marker,new Rectangle((int)p.X-12,(int)p.Y+12,24,3),session.Gameplay.IsGuarding(character.Key) ? Color.LightBlue : Color.OrangeRed);
         }
         batch.End();
@@ -223,7 +233,9 @@ public sealed class PrototypeGame : Game
             var sample = session.Measurements.TakeSample(elapsed);
             frameTimer.Restart();
             diagnosticTexture.SetData(DiagnosticPanel.Render(session, sample, Environment.WorkingSet));
-            hudTexture.SetData(PrototypeUi.RenderHud(session));
+            var mouse = Mouse.GetState();
+            var hovered = new GridPosition((int)Math.Floor((mouse.X-offset.X)/Cell), (int)Math.Floor((mouse.Y-offset.Y)/Cell),0);
+            hudTexture.SetData(PrototypeUi.RenderHud(session,session.World.CharacterAt(hovered)));
         }
         if ((session.Screen != displayedScreen || inventoryDirty) && session.Screen != PrototypeScreen.None)
             panelTexture.SetData(PrototypeUi.RenderPanel(session.Screen, session,selectedItem));

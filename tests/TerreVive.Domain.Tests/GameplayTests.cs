@@ -172,4 +172,51 @@ public class GameplayTests
         Assert.Equal(99,rules.Actor(0).Inventory.MainIntegrity);
         Assert.Equal(99,rules.Actor(1).Inventory.MainIntegrity);
     }
+    [Fact]
+    public void ExtractionAndEquipmentRequireSimulationTime()
+    {
+        var world = new World(new GridPosition(8,8,0),42,settings:new TerrainGenerationSettings(0,100,0,0,0));
+        world.TryMove(Direction.East); world.TryMove(Direction.East);
+        var rules = new Gameplay(world);
+        var bag = rules.Actor(0).Inventory;
+        bag.TryAdd(ItemKind.Axe);
+        Assert.True(rules.TryEquip(0,ItemKind.Axe,0));
+        Assert.False(rules.TryExtract(0,new(11,8,0),0));
+        rules.Tick(29);
+        Assert.Null(bag.MainHand);
+        rules.Tick(30);
+        Assert.True(rules.TryExtract(0,new(11,8,0),30));
+        rules.Tick(89);
+        Assert.Equal(0,bag.Count(ItemKind.Wood));
+        rules.Tick(90);
+        Assert.Equal(1,bag.Count(ItemKind.Wood));
+        Assert.True(rules.CanMove(0));
+    }
+
+    [Fact]
+    public void MovingOutOfTargetBeforeImpactAvoidsDamage()
+    {
+        var world = new World(5,5,new(2,2,0));
+        world.TryAddNpc(1,new(3,2,0));
+        var rules = new Gameplay(world);
+        Assert.True(rules.TryAttack(0,new(3,2,0),0));
+        Assert.True(world.TryMove(1,Direction.East));
+        rules.Tick(6);
+        Assert.Equal(100,rules.Actor(1).Health);
+    }
+
+    [Fact]
+    public void BandageUsesAnItemOnlyAfterTreatmentCompletes()
+    {
+        var world = new World(5,5,new(2,2,0));
+        var rules = new Gameplay(world);
+        var actor = rules.Actor(0);
+        actor.Damage(50); actor.Inventory.TryAdd(ItemKind.Bandage);
+        Assert.True(rules.TryBandage(0,0));
+        rules.Tick(119);
+        Assert.Equal(50,actor.Health);
+        rules.Tick(120);
+        Assert.Equal(70,actor.Health);
+        Assert.Equal(0,actor.Inventory.Count(ItemKind.Bandage));
+    }
 }
